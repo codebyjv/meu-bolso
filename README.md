@@ -1,0 +1,218 @@
+# Meu Bolso
+
+Controle financeiro pessoal com importação de extrato OFX/CSV, categorização automática e orçamento mensal.
+
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?style=flat-square&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=flat-square)](LICENSE)
+
+## Sobre o projeto
+
+Muita gente começa a controlar as finanças em uma planilha. Funciona bem no começo, mas vira trabalho manual: cada compra precisa ser digitada e cada linha do extrato bancário precisa ser lida e categorizada à mão. No fim do mês, conciliar saldo, gastos por categoria e orçamento é mais lento do que deveria.
+
+O Meu Bolso foi construído para reduzir esse trabalho. Ele centraliza contas, categorias e lançamentos, importa o extrato do banco (OFX ou CSV), mostra uma pré-visualização antes de salvar, evita duplicidades e aplica regras de categorização por descrição. O dashboard resume o que aconteceu no mês e como ele se compara ao anterior.
+
+## Screenshots
+
+| Dashboard | Importação de extrato |
+| --- | --- |
+| ![Dashboard com saldo, gráficos e lançamentos recentes](docs/screenshots/dashboard.png) | ![Pré-visualização de um extrato OFX com categorias sugeridas](docs/screenshots/import.png) |
+
+| Lançamentos | Orçamento |
+| --- | --- |
+| ![Lista de lançamentos com filtros](docs/screenshots/entries.png) | ![Orçamento por categoria com barras de progresso](docs/screenshots/budgets.png) |
+
+<img src="docs/screenshots/dashboard-mobile.png" alt="Dashboard no celular" width="320" />
+
+## Funcionalidades
+
+- **Autenticação:** login e registro com sessão em cookie assinado.
+- **Contas:** cadastro de contas com saldo inicial, incluindo arquivamento.
+- **Categorias:** categorias de receita e despesa com cor.
+- **Lançamentos:** receitas, despesas e transferências, com filtros por período, conta, categoria e tipo.
+- **Importação de extrato:** OFX e CSV com pré-visualização, deduplicação pelo identificador do banco e categorização automática por regras.
+- **Orçamento mensal:** limite por categoria, com acompanhamento do gasto.
+- **Dashboard:** saldo, gastos do mês, comparativo com o mês anterior, gráfico por categoria e evolução dos últimos 6 meses.
+- **Exportação CSV:** download dos lançamentos para análise externa.
+
+## Demo
+
+> **A demo pública ainda não está publicada.** Quando estiver disponível, o endereço será **[URL da demo]**.
+
+A conta de demonstração é criada pelo seed e usa as credenciais abaixo:
+
+| Campo | Valor |
+| --- | --- |
+| E-mail | `demo@meubolso.app` |
+| Senha | `demo1234` |
+
+Essas credenciais servem apenas para o ambiente local ou de demonstração. Não reutilize essa senha em produção.
+
+## Stack
+
+| Camada | Tecnologia | Por que |
+| --- | --- | --- |
+| Interface | Next.js 15 (App Router) + React 19 | Server Components e Server Actions reduzem o JavaScript enviado ao cliente e simplificam formulários e mutações. |
+| Linguagem | TypeScript | Tipagem de valores monetários, parsers e contratos entre servidor e cliente. |
+| Estilo | Tailwind CSS 3 | UI consistente sem espalhar CSS por vários arquivos. |
+| Banco | PostgreSQL | Modelo relacional com constraints (por exemplo, unicidade de `externalId` por usuário). |
+| ORM | Prisma 6 | Schema tipado, migrations versionadas e consultas legíveis. |
+| Autenticação | jose + bcryptjs | Sessão assinada em cookie e hash de senha sem dependência de um provedor externo. |
+| Validação | Zod | Validação de formulários e de arquivos importados na borda do sistema. |
+| Gráficos | Recharts | Gráficos de categoria e evolução mensal com componentes React. |
+| Testes | Vitest + Playwright | Testes unitários rápidos e fluxos de ponta a ponta no navegador. |
+
+## Arquitetura
+
+A aplicação segue o App Router do Next.js. As páginas são Server Components que leem dados via Prisma; as mutações passam por Server Actions, que validam a sessão no servidor antes de gravar. O cookie de sessão é `httpOnly` e assinado, então o navegador não consegue ler nem alterar seu conteúdo. Valores monetários circulam como inteiros (centavos) desde o parser até o banco.
+
+```mermaid
+flowchart LR
+  subgraph App["Aplicação"]
+    B[Navegador] --> N["Next.js 15<br/>Server Components / Server Actions"]
+    N --> P[Prisma 6]
+    P --> DB[(PostgreSQL)]
+  end
+
+  subgraph Import["Importação de extrato"]
+    U[Upload OFX ou CSV] --> PAR["Parser OFX/CSV"]
+    PAR --> PV["Pré-visualização<br/>deduplicação + categorização"]
+    PV --> SV[(Salvar lançamentos)]
+  end
+
+  N -.-> U
+  SV -.-> DB
+```
+
+## Decisões técnicas
+
+- **Valores em centavos inteiros.** Preços e saldos são armazenados como `Int` (`amountCents`, `initialBalanceCents`, `limitCents`) para evitar erros de arredondamento de ponto flutuante em somas e orçamentos. A conversão para reais acontece apenas na exibição. Detalhes no [ADR 0001](docs/adr/0001-centavos-inteiros.md).
+- **Sessão em cookie assinado (jose), não JWT no localStorage.** O token fica em um cookie `httpOnly`, fora do alcance de JavaScript, o que reduz a exposição a XSS. A verificação acontece no servidor a cada requisição. Detalhes no [ADR 0002](docs/adr/0002-sessao-em-cookie-assinado.md).
+- **Parser OFX próprio e testado, em vez de biblioteca.** Extratos brasileiros misturam SGML e XML, e as bibliotecas disponíveis variam bastante no que aceitam. Um parser pequeno, coberto por testes com arquivos reais, dá previsibilidade e mensagens de erro melhores. Detalhes no [ADR 0003](docs/adr/0003-parser-ofx-proprio.md).
+- **Deduplicação por `externalId` (FITID).** O identificador do banco é gravado em `externalId`, com unicidade por usuário. Reimportar o mesmo arquivo — ou um período sobreposto — não cria lançamentos duplicados.
+
+## Como rodar localmente
+
+Pré-requisitos:
+
+- Node.js **20 ou superior**
+- PostgreSQL (local, Docker ou um serviço gerenciado)
+
+```bash
+# 1. Instale as dependências
+npm install
+
+# 2. Crie o arquivo de ambiente
+cp .env.example .env
+```
+
+No Windows (PowerShell), o comando equivalente é `Copy-Item .env.example .env`.
+
+Edite o `.env` com a sua `DATABASE_URL` e um `AUTH_SECRET` de pelo menos 32 caracteres (por exemplo, `openssl rand -base64 32`). Crie um banco vazio antes do próximo passo.
+
+```bash
+# 3. Crie um banco vazio e aplique as migrations
+npx prisma migrate dev
+
+# 4. Popule o banco com os dados de demonstração
+npm run db:seed
+
+# 5. Suba a aplicação
+npm run dev
+```
+
+Acesse <http://localhost:3000> e entre com `demo@meubolso.app` / `demo1234`.
+
+Se não quiser instalar PostgreSQL, o [Neon](https://neon.tech/) oferece um plano gratuito. Use a connection string fornecida pelo serviço, com `sslmode=require`.
+
+## Deploy na Vercel
+
+O repositório já está pronto para deploy. O passo a passo usado é:
+
+1. Crie um banco PostgreSQL no [Neon](https://neon.tech/) e copie a connection string (com `sslmode=require`).
+2. No seu computador, aponte `DATABASE_URL` para o banco do Neon e aplique as migrations:
+   ```bash
+   npx prisma migrate deploy
+   ```
+   Se quiser a conta de demonstração publicamente, rode também `npm run db:seed`.
+3. Importe o repositório na [Vercel](https://vercel.com/new). O framework Next.js é detectado automaticamente.
+4. Em **Settings → Environment Variables**, configure:
+   - `DATABASE_URL`: a connection string do Neon.
+   - `AUTH_SECRET`: uma string aleatória de 32+ caracteres (`openssl rand -base64 32`).
+5. Faça o deploy. O script `postinstall` executa `prisma generate`, então o build padrão da Vercel funciona sem comando extra.
+6. Troque o placeholder da seção [Demo](#demo) pela URL gerada.
+
+## Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Sobe o servidor de desenvolvimento. |
+| `npm run build` | Compila a aplicação para produção. |
+| `npm start` | Inicia a build de produção. |
+| `npm run lint` | Executa o ESLint. |
+| `npm run typecheck` | Verifica os tipos com `tsc --noEmit`. |
+| `npm test` | Roda os testes unitários com Vitest. |
+| `npm run test:e2e` | Roda os testes de ponta a ponta com Playwright. |
+| `npm run db:generate` | Gera o Prisma Client. |
+| `npm run db:push` | Sincroniza o schema com o banco sem criar migration. |
+| `npm run db:migrate` | Cria e aplica uma migration de desenvolvimento. |
+| `npm run db:seed` | Popula o banco com dados de demonstração. |
+| `npm run db:studio` | Abre o Prisma Studio. |
+
+## Testes
+
+Os testes unitários cobrem os parsers de OFX e CSV, as funções de dinheiro (conversão e formatação em centavos) e a categorização por regras. São 35 testes em 4 arquivos:
+
+```bash
+npm test
+```
+
+Os testes de ponta a ponta rodam no Chromium via Playwright e exercitam login, logout e importação. Eles precisam da aplicação em execução e de um banco PostgreSQL criado e populado com `npm run db:seed`:
+
+```bash
+npx playwright install chromium   # apenas na primeira vez
+npm run test:e2e
+```
+
+O Playwright não sobe a aplicação automaticamente (veja o comentário em `playwright.config.ts`). Rode `npm run dev` em outro terminal antes dos testes. Para apontar para outra URL, defina `PLAYWRIGHT_BASE_URL`.
+
+## Estrutura de pastas
+
+```text
+meu-bolso/
+├── prisma/
+│   ├── schema.prisma      # modelos User, Account, Category, Entry, Rule, Budget
+│   ├── migrations/        # histórico de migrations
+│   └── seed.ts            # conta e dados de demonstração
+├── src/
+│   ├── app/               # rotas do App Router (auth, dashboard, contas, etc.)
+│   ├── components/        # componentes de interface reutilizáveis
+│   ├── lib/               # parsers, dinheiro, categorização, validação
+│   └── server/            # sessão, autenticação e acesso a dados
+├── tests/                 # testes unitários (Vitest)
+├── e2e/                   # testes de ponta a ponta (Playwright)
+├── docs/
+│   ├── adr/               # decisões de arquitetura
+│   └── screenshots/       # imagens usadas neste README
+├── .github/workflows/     # integração contínua
+├── .env.example
+└── package.json
+```
+
+## Próximos passos
+
+Itens planejados, sem prazo definido:
+
+- **Open Finance:** importação automática via agregadores, no lugar do upload manual de arquivos.
+- **Multiusuário:** contas compartilhadas com papéis e permissões.
+- **PWA offline:** registrar lançamentos sem conexão e sincronizar depois.
+- **Metas:** objetivos financeiros por categoria e por período, além do orçamento mensal.
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
+
+© 2026 João Vitor Arão Santos — [github.com/codebyjv](https://github.com/codebyjv)
