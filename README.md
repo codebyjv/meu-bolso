@@ -29,7 +29,10 @@ O Meu Bolso foi construído para reduzir esse trabalho. Ele centraliza contas, c
 
 ## Funcionalidades
 
-- **Autenticação:** login e registro com sessão em cookie assinado.
+- **Autenticação:** login e registro com sessão em cookie assinado. O cadastro recusa um e-mail já existente com uma mensagem clara, inclusive quando dois cadastros acontecem ao mesmo tempo.
+- **Recuperação de senha:** envio de link por e-mail com validade de 60 minutos e uso único.
+- **Exclusão de conta:** em Ajustes > Conta, com confirmação por senha e digitação de `EXCLUIR`. Apaga contas, lançamentos, categorias, regras e orçamentos em cascata.
+- **Envio de e-mails:** via Resend quando há chave configurada, com fallback para o console em desenvolvimento.
 - **Contas:** cadastro de contas com saldo inicial, incluindo arquivamento.
 - **Categorias:** categorias de receita e despesa com cor.
 - **Lançamentos:** receitas, despesas e transferências, com filtros por período, conta, categoria e tipo.
@@ -42,7 +45,7 @@ O Meu Bolso foi construído para reduzir esse trabalho. Ele centraliza contas, c
 
 > **Demo:** [meu-bolso-mocha.vercel.app](https://meu-bolso-mocha.vercel.app)
 
-A conta de demonstração é somente leitura: dá para navegar, filtrar, abrir a pré-visualização de uma importação e conhecer o dashboard, mas as alterações não são salvas. Crie uma conta gratuita para testar o fluxo completo. As credenciais são criadas pelo seed:
+A conta de demonstração é somente leitura: dá para navegar, filtrar, abrir a pré-visualização de uma importação e conhecer o dashboard, mas as alterações não são salvas e a conta não pode ser excluída. Crie uma conta gratuita para testar o fluxo completo. As credenciais são criadas pelo seed:
 
 | Campo | Valor |
 | --- | --- |
@@ -92,6 +95,7 @@ flowchart LR
 - **Valores em centavos inteiros.** Preços e saldos são armazenados como `Int` (`amountCents`, `initialBalanceCents`, `limitCents`) para evitar erros de arredondamento de ponto flutuante em somas e orçamentos. A conversão para reais acontece apenas na exibição. Detalhes no [ADR 0001](docs/adr/0001-centavos-inteiros.md).
 - **Sessão em cookie assinado (jose), não JWT no localStorage.** O token fica em um cookie `httpOnly`, fora do alcance de JavaScript, o que reduz a exposição a XSS. A verificação acontece no servidor a cada requisição. Detalhes no [ADR 0002](docs/adr/0002-sessao-em-cookie-assinado.md).
 - **Parser OFX próprio e testado, em vez de biblioteca.** Extratos brasileiros misturam SGML e XML, e as bibliotecas disponíveis variam bastante no que aceitam. Um parser pequeno, coberto por testes com arquivos reais, dá previsibilidade e mensagens de erro melhores. Detalhes no [ADR 0003](docs/adr/0003-parser-ofx-proprio.md).
+- **Recuperação de senha com token de uso único.** O link enviado por e-mail carrega um token aleatório de 32 bytes, e o banco guarda apenas o hash SHA-256, com validade de 60 minutos. A resposta é sempre a mesma, para não revelar se o e-mail existe, e a troca de senha invalida sessões antigas via `User.sessionVersion`. Detalhes no [ADR 0004](docs/adr/0004-recuperacao-de-senha.md).
 - **Deduplicação por `externalId` (FITID).** O identificador do banco é gravado em `externalId`, com unicidade por usuário. Reimportar o mesmo arquivo — ou um período sobreposto — não cria lançamentos duplicados.
 
 ## Como rodar localmente
@@ -126,14 +130,26 @@ npm run dev
 
 Acesse <http://localhost:3000> e entre com `demo@meubolso.app` / `demo1234`.
 
+O `npx prisma migrate dev` aplica todas as migrations pendentes, incluindo a `0002_password_reset`, que cria a tabela `PasswordResetToken` e a coluna `User.sessionVersion`. Em um banco que já existe, configure a `DATABASE_URL` e rode `npx prisma migrate deploy` para aplicar as migrations sem recriar o banco.
+
 Se não quiser instalar PostgreSQL, o [Neon](https://neon.tech/) oferece um plano gratuito. Use a connection string fornecida pelo serviço, com `sslmode=require`.
+
+### Envio de e-mails
+
+O envio usa o [Resend](https://resend.com/) por HTTP, em `src/lib/mail.ts`. Para ativar:
+
+1. Crie uma conta no Resend e gere uma API key em **API Keys**.
+2. Verifique um domínio em **Domains** ou, para testes, use o domínio `onboarding@resend.dev` no `MAIL_FROM`.
+3. Defina `RESEND_API_KEY`, `MAIL_FROM` e `APP_URL` no `.env` local ou nas variáveis de ambiente da Vercel.
+
+Sem `RESEND_API_KEY`, o e-mail é impresso no console do servidor, o que permite testar a recuperação de senha sem enviar nada de verdade. Nunca faça commit da chave: o `.env` fica fora do repositório e o `.env.example` mostra apenas os nomes das variáveis. Em produção, `APP_URL` deve ser a URL pública da aplicação, para que os links enviados por e-mail apontem para o lugar certo.
 
 ## Deploy na Vercel
 
 O repositório já está pronto para deploy. O passo a passo usado é:
 
 1. Crie um banco PostgreSQL no [Neon](https://neon.tech/) e copie a connection string (com `sslmode=require`).
-2. No seu computador, aponte `DATABASE_URL` para o banco do Neon e aplique as migrations:
+2. No seu computador, aponte `DATABASE_URL` para o banco do Neon e aplique as migrations (incluindo a `0002_password_reset`):
    ```bash
    npx prisma migrate deploy
    ```
@@ -142,6 +158,9 @@ O repositório já está pronto para deploy. O passo a passo usado é:
 4. Em **Settings → Environment Variables**, configure:
    - `DATABASE_URL`: a connection string do Neon.
    - `AUTH_SECRET`: uma string aleatória de 32+ caracteres (`openssl rand -base64 32`).
+   - `RESEND_API_KEY` (opcional): a API key do Resend. Sem ela, os e-mails são impressos no console.
+   - `MAIL_FROM`: o remetente dos e-mails, por exemplo `Meu Bolso <nao-responda@meubolso.app>`.
+   - `APP_URL`: a URL pública da aplicação na Vercel, usada nos links enviados por e-mail.
 5. Faça o deploy. O script `postinstall` executa `prisma generate`, então o build padrão da Vercel funciona sem comando extra.
 6. Troque o placeholder da seção [Demo](#demo) pela URL gerada.
 
@@ -190,7 +209,7 @@ meu-bolso/
 ├── src/
 │   ├── app/               # rotas do App Router (auth, dashboard, contas, etc.)
 │   ├── components/        # componentes de interface reutilizáveis
-│   ├── lib/               # parsers, dinheiro, categorização, validação
+│   ├── lib/               # parsers, dinheiro, categorização, validação, e-mail e tokens
 │   └── server/            # sessão, autenticação e acesso a dados
 ├── tests/                 # testes unitários (Vitest)
 ├── e2e/                   # testes de ponta a ponta (Playwright)

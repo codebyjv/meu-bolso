@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useActionState } from "react";
 import Link from "next/link";
@@ -40,6 +40,14 @@ export function LoginForm() {
           placeholder="Sua senha"
           required
         />
+        <div className="text-right">
+          <Link
+            href="/forgot-password"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            Esqueci minha senha
+          </Link>
+        </div>
       </div>
 
       <Button type="submit" className="w-full" disabled={pending}>

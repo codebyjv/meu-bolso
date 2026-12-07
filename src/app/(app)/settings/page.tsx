@@ -1,8 +1,9 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Download, Landmark, Tags, Wand2 } from "lucide-react";
 
 import { AccountForm } from "@/components/settings/account-form";
 import { CategoryForm } from "@/components/settings/category-form";
+import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { RuleForm } from "@/components/settings/rule-form";
 import { ConfirmSubmitButton } from "@/components/confirm-submit";
 import {
@@ -16,7 +17,7 @@ import {
   buttonVariants,
 } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { DEMO_READ_ONLY_MESSAGE } from "@/lib/demo";
+import { DEMO_READ_ONLY_MESSAGE, isDemoUser } from "@/lib/demo";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/format";
 import { formatBRL } from "@/lib/money";
 import { archiveAccountAction } from "@/server/actions/accounts";
@@ -32,6 +33,7 @@ const SECTIONS = [
   { href: "#categorias", label: "Categorias" },
   { href: "#regras", label: "Regras" },
   { href: "#dados", label: "Dados" },
+  { href: "#conta", label: "Conta" },
 ];
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -291,6 +293,25 @@ export default async function SettingsPage({
               <Download className="h-4 w-4" aria-hidden="true" />
               Exportar CSV
             </Link>
+          </CardContent>
+        </Card>
+      </section>
+
+      <section id="conta" className="scroll-mt-20 space-y-4">
+        <h2 className="text-lg font-semibold">Conta</h2>
+        <Card>
+          <CardHeader>
+            <CardTitle>Excluir conta</CardTitle>
+            <CardDescription>
+              Esta ação remove permanentemente sua conta e todos os dados associados.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isDemoUser(user.email) ? (
+              <Alert variant="warning">{DEMO_READ_ONLY_MESSAGE}</Alert>
+            ) : (
+              <DeleteAccountForm />
+            )}
           </CardContent>
         </Card>
       </section>

@@ -32,7 +32,16 @@ export async function verifyPassword(
 }
 
 export async function createSession(userId: string): Promise<void> {
-  const token = await new SignJWT({ sub: userId })
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { sessionVersion: true },
+  });
+
+  if (!user) {
+    throw new Error("Usuário não encontrado.");
+  }
+
+  const token = await new SignJWT({ sub: userId, sv: user.sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_DAYS}d`)
@@ -53,29 +62,45 @@ export async function destroySession(): Promise<void> {
   store.delete(COOKIE_NAME);
 }
 
-export async function getSessionUserId(): Promise<string | null> {
+type SessionPayload = { userId: string; sessionVersion: number };
+
+async function getSessionPayload(): Promise<SessionPayload | null> {
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
   if (!token) return null;
 
   try {
     const { payload } = await jwtVerify(token, getSecret());
-    return typeof payload.sub === "string" ? payload.sub : null;
+    if (typeof payload.sub !== "string") return null;
+
+    return {
+      userId: payload.sub,
+      sessionVersion: typeof payload.sv === "number" ? payload.sv : 0,
+    };
   } catch {
     return null;
   }
 }
 
+export async function getSessionUserId(): Promise<string | null> {
+  const session = await getSessionPayload();
+  return session?.userId ?? null;
+}
+
 export type SessionUser = { id: string; name: string; email: string };
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
-  const userId = await getSessionUserId();
-  if (!userId) return null;
+  const session = await getSessionPayload();
+  if (!session) return null;
 
-  return prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, name: true, email: true },
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { id: true, name: true, email: true, sessionVersion: true },
   });
+
+  if (!user || user.sessionVersion !== session.sessionVersion) return null;
+
+  return { id: user.id, name: user.name, email: user.email };
 }
 
 export async function requireUser(): Promise<SessionUser> {
