@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { DEMO_READ_ONLY_MESSAGE, isDemoUser } from "@/lib/demo";
 import { parseAmountToCents } from "@/lib/money";
 import { fail, succeed, type ActionState } from "@/server/action-state";
 
@@ -19,6 +21,7 @@ export async function saveBudgetAction(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
+  if (isDemoUser(user.email)) return fail(DEMO_READ_ONLY_MESSAGE);
 
   const parsed = budgetSchema.safeParse({
     categoryId: formData.get("categoryId"),
@@ -65,6 +68,7 @@ export async function saveBudgetAction(
 
 export async function deleteBudgetAction(formData: FormData): Promise<void> {
   const user = await requireUser();
+  if (isDemoUser(user.email)) redirect("/budgets?aviso=demo");
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
@@ -76,6 +80,7 @@ export async function deleteBudgetAction(formData: FormData): Promise<void> {
 /** Copia os orçamentos do mês anterior para o mês informado. */
 export async function copyBudgetsAction(formData: FormData): Promise<void> {
   const user = await requireUser();
+  if (isDemoUser(user.email)) redirect("/budgets?aviso=demo");
   const month = String(formData.get("month") ?? "");
   const previous = String(formData.get("previous") ?? "");
   if (!/^\d{4}-\d{2}$/.test(month) || !/^\d{4}-\d{2}$/.test(previous)) return;

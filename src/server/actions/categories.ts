@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { DEMO_READ_ONLY_MESSAGE, isDemoUser } from "@/lib/demo";
 import { fail, succeed, type ActionState } from "@/server/action-state";
 
 const categorySchema = z.object({
@@ -28,6 +30,7 @@ export async function saveCategoryAction(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
+  if (isDemoUser(user.email)) return fail(DEMO_READ_ONLY_MESSAGE);
 
   const parsed = categorySchema.safeParse({
     name: formData.get("name"),
@@ -64,6 +67,7 @@ export async function saveCategoryAction(
 
 export async function deleteCategoryAction(formData: FormData): Promise<void> {
   const user = await requireUser();
+  if (isDemoUser(user.email)) redirect("/settings?aviso=demo");
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 

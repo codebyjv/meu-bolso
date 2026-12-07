@@ -8,6 +8,7 @@ import {
   type CategoryOption,
 } from "@/components/entries/entry-dialog";
 import {
+  Alert,
   Badge,
   Card,
   CardContent,
@@ -24,6 +25,7 @@ import {
   buttonVariants,
 } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { DEMO_READ_ONLY_MESSAGE } from "@/lib/demo";
 import {
   ENTRY_KIND_LABEL,
   formatDateBR,
@@ -56,6 +58,7 @@ export default async function EntriesPage({
     const value = params[key];
     return typeof value === "string" && value.trim() ? value.trim() : undefined;
   };
+  const showDemoWarning = read("aviso") === "demo";
 
   const kindParam = read("tipo");
   const filters: EntryFilters = {
@@ -95,6 +98,11 @@ export default async function EntriesPage({
 
   return (
     <div className="space-y-6">
+      {showDemoWarning ? (
+        <Alert variant="warning" title="Conta de demonstração">
+          {DEMO_READ_ONLY_MESSAGE}
+        </Alert>
+      ) : null}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Lançamentos</h1>

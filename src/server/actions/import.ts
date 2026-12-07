@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { applyRulesToTransactions } from "@/lib/categorize";
 import { parseCSV } from "@/lib/csv";
 import { prisma } from "@/lib/db";
+import { DEMO_READ_ONLY_MESSAGE, isDemoUser } from "@/lib/demo";
 import { parseOFX } from "@/lib/ofx";
 import { countImportableExternalIds, listRules } from "@/server/queries";
 import type {
@@ -133,6 +134,7 @@ export async function commitImportAction(
   input: unknown,
 ): Promise<CommitImportResult> {
   const user = await requireUser();
+  if (isDemoUser(user.email)) return { error: DEMO_READ_ONLY_MESSAGE };
 
   const parsed = commitSchema.safeParse(input);
   if (!parsed.success) {

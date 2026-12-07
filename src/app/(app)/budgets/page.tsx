@@ -4,6 +4,7 @@ import { BudgetForm } from "@/components/budgets/budget-form";
 import { ConfirmSubmitButton } from "@/components/confirm-submit";
 import { MonthSwitcher } from "@/components/month-switcher";
 import {
+  Alert,
   Badge,
   Button,
   Card,
@@ -14,6 +15,7 @@ import {
   Progress,
 } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { DEMO_READ_ONLY_MESSAGE } from "@/lib/demo";
 import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { copyBudgetsAction, deleteBudgetAction } from "@/server/actions/budgets";
@@ -41,13 +43,14 @@ function tone(percentage: number): "default" | "warning" | "danger" {
 export default async function BudgetsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mes?: string | string[] }>;
+  searchParams: Promise<{ mes?: string | string[]; aviso?: string | string[] }>;
 }) {
   const user = await requireUser();
   const params = await searchParams;
   const requested = typeof params.mes === "string" ? params.mes : undefined;
   const month = isMonth(requested) ? requested : currentMonth();
   const previous = shiftMonth(month, -1);
+  const showDemoWarning = params.aviso === "demo";
 
   const [budgets, categories] = await Promise.all([
     getBudgetProgress(user.id, month),
@@ -64,6 +67,11 @@ export default async function BudgetsPage({
 
   return (
     <div className="space-y-6">
+      {showDemoWarning ? (
+        <Alert variant="warning" title="Conta de demonstração">
+          {DEMO_READ_ONLY_MESSAGE}
+        </Alert>
+      ) : null}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Orçamento</h1>

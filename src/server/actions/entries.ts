@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { DEMO_READ_ONLY_MESSAGE, isDemoUser } from "@/lib/demo";
 import { parseAmountToCents } from "@/lib/money";
 import { fail, succeed, type ActionState } from "@/server/action-state";
 
@@ -29,6 +31,7 @@ export async function saveEntryAction(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
+  if (isDemoUser(user.email)) return fail(DEMO_READ_ONLY_MESSAGE);
 
   const parsed = entrySchema.safeParse({
     id: formData.get("id") || undefined,
@@ -90,6 +93,7 @@ export async function saveEntryAction(
 
 export async function deleteEntryAction(formData: FormData): Promise<void> {
   const user = await requireUser();
+  if (isDemoUser(user.email)) redirect("/entries?aviso=demo");
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 

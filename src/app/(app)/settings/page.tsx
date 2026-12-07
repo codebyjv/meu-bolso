@@ -6,6 +6,7 @@ import { CategoryForm } from "@/components/settings/category-form";
 import { RuleForm } from "@/components/settings/rule-form";
 import { ConfirmSubmitButton } from "@/components/confirm-submit";
 import {
+  Alert,
   Badge,
   Card,
   CardContent,
@@ -15,6 +16,7 @@ import {
   buttonVariants,
 } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { DEMO_READ_ONLY_MESSAGE } from "@/lib/demo";
 import { ACCOUNT_TYPE_LABEL } from "@/lib/format";
 import { formatBRL } from "@/lib/money";
 import { archiveAccountAction } from "@/server/actions/accounts";
@@ -32,8 +34,16 @@ const SECTIONS = [
   { href: "#dados", label: "Dados" },
 ];
 
-export default async function SettingsPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const user = await requireUser();
+  const params = await searchParams;
+  const showDemoWarning = params.aviso === "demo";
   const [accounts, categories, rules] = await Promise.all([
     listAccounts(user.id),
     listCategories(user.id),
@@ -47,6 +57,11 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-8">
+      {showDemoWarning ? (
+        <Alert variant="warning" title="Conta de demonstração">
+          {DEMO_READ_ONLY_MESSAGE}
+        </Alert>
+      ) : null}
       <header className="space-y-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>

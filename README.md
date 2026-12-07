@@ -40,9 +40,9 @@ O Meu Bolso foi construído para reduzir esse trabalho. Ele centraliza contas, c
 
 ## Demo
 
-> **A demo pública ainda não está publicada.** Quando estiver disponível, o endereço será **[URL da demo]**.
+> **Demo:** [meu-bolso-mocha.vercel.app](https://meu-bolso-mocha.vercel.app)
 
-A conta de demonstração é criada pelo seed e usa as credenciais abaixo:
+A conta de demonstração é somente leitura: dá para navegar, filtrar, abrir a pré-visualização de uma importação e conhecer o dashboard, mas as alterações não são salvas. Crie uma conta gratuita para testar o fluxo completo. As credenciais são criadas pelo seed:
 
 | Campo | Valor |
 | --- | --- |
