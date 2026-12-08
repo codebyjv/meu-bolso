@@ -10,7 +10,20 @@ datasource db {
 enum AccountType {
   CASH
   CHECKING
+  SAVINGS
   CREDIT
+}
+
+enum EntryStatus {
+  PLANNED
+  CONFIRMED
+}
+
+enum RecurringFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
 }
 
 enum CategoryKind {
@@ -36,6 +49,7 @@ model User {
   rules          Rule[]
   entries        Entry[]
   budgets        Budget[]
+  recurringRules RecurringRule[]
   passwordResets PasswordResetToken[]
 }
 
@@ -58,9 +72,14 @@ model Account {
   name               String
   type               AccountType @default(CHECKING)
   initialBalanceCents Int        @default(0)
+  /** Caixinha/cofrinho marcado como reserva de emergência */
+  reserve            Boolean     @default(false)
+  /** Meta opcional da caixinha, em centavos */
+  goalCents          Int?
   archived           Boolean     @default(false)
   createdAt          DateTime    @default(now())
-  entries            Entry[]
+  entries            Entry[]     @relation("AccountEntries")
+  transfersIn        Entry[]     @relation("AccountTransfers")
 
   @@index([userId])
 }
@@ -99,10 +118,15 @@ model Entry {
   userId      String
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   accountId   String
-  account     Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account     Account    @relation("AccountEntries", fields: [accountId], references: [id], onDelete: Cascade)
+  transferAccountId String?
+  transferAccount   Account? @relation("AccountTransfers", fields: [transferAccountId], references: [id], onDelete: SetNull)
   categoryId  String?
   category    Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   kind        EntryKind
+  status      EntryStatus @default(CONFIRMED)
+  recurringRuleId String?
+  recurringRule   RecurringRule? @relation(fields: [recurringRuleId], references: [id], onDelete: SetNull)
   amountCents Int
   date        DateTime
   description String
@@ -112,6 +136,44 @@ model Entry {
   @@unique([userId, externalId])
   @@index([userId, date])
   @@index([userId, categoryId])
+  @@index([userId, status])
+  @@index([recurringRuleId, date])
+}
+
+model RecurringRule {
+  id          String             @id @default(cuid())
+  userId      String
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId   String
+  categoryId  String?
+  description String
+  amountCents Int
+  kind        EntryKind          @default(EXPENSE)
+  frequency   RecurringFrequency @default(MONTHLY)
+  /** A cada N frequências (interval = 1 é todo mês, 2 é a cada dois meses) */
+  interval    Int                @default(1)
+  startDate   DateTime
+  endDate     DateTime?
+  nextRunDate DateTime
+  /** Gera os lançamentos automaticamente ao abrir o app */
+  autoPost    Boolean            @default(true)
+  active      Boolean            @default(true)
+  createdAt   DateTime           @default(now())
+  entries     Entry[]
+  skips       RecurringSkip[]
+
+  @@index([userId, active])
+  @@index([userId, nextRunDate])
+}
+
+model RecurringSkip {
+  id        String        @id @default(cuid())
+  ruleId    String
+  rule      RecurringRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  date      DateTime
+  createdAt DateTime      @default(now())
+
+  @@unique([ruleId, date])
 }
 
 model Budget {

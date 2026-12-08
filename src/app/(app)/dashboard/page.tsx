@@ -3,6 +3,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   PiggyBank,
+  Sparkles,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -10,6 +11,7 @@ import {
 
 import { ExpensePieChart } from "@/components/charts/expense-pie-chart";
 import { TrendChart } from "@/components/charts/trend-chart";
+import { InsightCard } from "@/components/insights/insight-card";
 import { MonthSwitcher } from "@/components/month-switcher";
 import { StatCard } from "@/components/stat-card";
 import {
@@ -33,6 +35,7 @@ import { requireUser } from "@/lib/auth";
 import { formatDateBR, percentChange } from "@/lib/format";
 import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { getInsights } from "@/server/insights";
 import {
   currentMonth,
   getBudgetProgress,
@@ -81,9 +84,10 @@ export default async function DashboardPage({
   const requested = typeof params.mes === "string" ? params.mes : undefined;
   const month = isMonth(requested) ? requested : currentMonth();
 
-  const [data, budgets] = await Promise.all([
+  const [data, budgets, insights] = await Promise.all([
     getDashboard(user.id, month),
     getBudgetProgress(user.id, month),
+    getInsights(user.id, month),
   ]);
 
   const resultCents = data.incomeCents - data.expenseCents;
@@ -162,6 +166,49 @@ export default async function DashboardPage({
           tone={resultCents >= 0 ? "positive" : "negative"}
           hint={resultCents >= 0 ? "Sobrou no mês" : "Gastou mais do que recebeu"}
         />
+      </section>
+
+      <section className="space-y-4" aria-labelledby="dashboard-insights">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2
+              id="dashboard-insights"
+              className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+            >
+              <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
+              Insights
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              O que chama atenção em{" "}
+              <span className="capitalize">{monthLabel(month)}</span>
+            </p>
+          </div>
+          <Link
+            href={`/insights?mes=${month}`}
+            aria-label="Ver todos os insights"
+            className={buttonVariants("outline", "sm")}
+          >
+            Ver todos
+          </Link>
+        </div>
+
+        {insights.length === 0 ? (
+          <Card>
+            <CardContent className="py-6">
+              <p className="text-sm text-muted-foreground">
+                Ainda não há histórico suficiente para gerar insights neste
+                mês. Importe extratos antigos ou continue registrando seus
+                lançamentos.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {insights.slice(0, 3).map((insight) => (
+              <InsightCard key={insight.id} insight={insight} />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="grid gap-4 lg:grid-cols-5">

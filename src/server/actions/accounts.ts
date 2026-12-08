@@ -13,13 +13,16 @@ import { fail, succeed, type ActionState } from "@/server/action-state";
 const accountSchema = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(2, "Informe o nome da conta").max(60),
-  type: z.enum(["CASH", "CHECKING", "CREDIT"]),
+  type: z.enum(["CASH", "CHECKING", "CREDIT", "SAVINGS"]),
   initialBalance: z.string().optional(),
+  goal: z.string().optional(),
+  reserve: z.string().optional(),
 });
 
 function revalidateAll() {
   revalidatePath("/dashboard");
   revalidatePath("/entries");
+  revalidatePath("/finances");
   revalidatePath("/settings");
 }
 
@@ -35,6 +38,8 @@ export async function saveAccountAction(
     name: formData.get("name"),
     type: formData.get("type"),
     initialBalance: formData.get("initialBalance") || undefined,
+    goal: formData.get("goal") || undefined,
+    reserve: formData.get("reserve") || undefined,
   });
 
   if (!parsed.success) {
@@ -49,10 +54,25 @@ export async function saveAccountAction(
     return fail("Saldo inicial inválido");
   }
 
+  const isSavings = parsed.data.type === "SAVINGS";
+  let goalCents: number | null = null;
+
+  if (isSavings && parsed.data.goal?.trim()) {
+    const value = parseAmountToCents(parsed.data.goal);
+    if (value === null || value <= 0) {
+      return fail("Informe uma meta válida. Use o formato 1.234,56");
+    }
+    goalCents = value;
+  }
+
   const data = {
     name: parsed.data.name,
     type: parsed.data.type,
-    initialBalanceCents,
+    // Caixinha criada por aqui também começa zerada: o dinheiro entra por
+    // transferência na tela de Finanças.
+    initialBalanceCents: isSavings ? 0 : initialBalanceCents,
+    goalCents,
+    reserve: isSavings && parsed.data.reserve === "on",
   };
 
   if (parsed.data.id) {

@@ -25,6 +25,7 @@ export type CategoryOption = {
 export type EntryFormValues = {
   id: string;
   accountId: string;
+  transferAccountId: string | null;
   categoryId: string | null;
   kind: "INCOME" | "EXPENSE" | "TRANSFER";
   amountCents: number;
@@ -58,6 +59,12 @@ function EntryForm({
   const [state, formAction, pending] = useActionState(saveEntryAction, IDLE_STATE);
   const [kind, setKind] = useState<EntryFormValues["kind"]>(
     entry?.kind ?? "EXPENSE",
+  );
+  const [accountId, setAccountId] = useState(
+    entry?.accountId ?? accounts[0]?.id ?? "",
+  );
+  const [transferAccountId, setTransferAccountId] = useState(
+    entry?.transferAccountId ?? "",
   );
 
   useEffect(() => {
@@ -140,7 +147,12 @@ function EntryForm({
             id="entry-account"
             name="accountId"
             required
-            defaultValue={entry?.accountId ?? accounts[0]?.id ?? ""}
+            value={accountId}
+            onChange={(event) => {
+              const nextAccountId = event.target.value;
+              setAccountId(nextAccountId);
+              if (transferAccountId === nextAccountId) setTransferAccountId("");
+            }}
           >
             {accounts.map((account) => (
               <option key={account.id} value={account.id}>
@@ -150,6 +162,31 @@ function EntryForm({
           </Select>
         </div>
       </div>
+
+      {kind === "TRANSFER" ? (
+        <div className="space-y-2">
+          <Label htmlFor="entry-transfer-account">Conta de destino</Label>
+          <Select
+            id="entry-transfer-account"
+            name="transferAccountId"
+            value={transferAccountId}
+            onChange={(event) => setTransferAccountId(event.target.value)}
+          >
+            <option value="">Fora do app</option>
+            {accounts
+              .filter((account) => account.id !== accountId)
+              .map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name}
+                </option>
+              ))}
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            Opcional. Sem destino, a transferência conta apenas como saída da conta
+            de origem.
+          </p>
+        </div>
+      ) : null}
 
       {kind !== "TRANSFER" ? (
         <div className="space-y-2">

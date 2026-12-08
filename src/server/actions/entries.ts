@@ -13,6 +13,7 @@ import { fail, succeed, type ActionState } from "@/server/action-state";
 const entrySchema = z.object({
   id: z.string().optional(),
   accountId: z.string().min(1, "Escolha uma conta"),
+  transferAccountId: z.string().optional(),
   categoryId: z.string().optional(),
   kind: z.enum(["INCOME", "EXPENSE", "TRANSFER"]),
   amount: z.string().min(1, "Informe o valor"),
@@ -24,6 +25,8 @@ function revalidateMoneyPages() {
   revalidatePath("/dashboard");
   revalidatePath("/entries");
   revalidatePath("/budgets");
+  revalidatePath("/finances");
+  revalidatePath("/health");
 }
 
 export async function saveEntryAction(
@@ -36,6 +39,7 @@ export async function saveEntryAction(
   const parsed = entrySchema.safeParse({
     id: formData.get("id") || undefined,
     accountId: formData.get("accountId"),
+    transferAccountId: formData.get("transferAccountId") || undefined,
     categoryId: formData.get("categoryId") || undefined,
     kind: formData.get("kind"),
     amount: formData.get("amount"),
@@ -58,6 +62,22 @@ export async function saveEntryAction(
   });
   if (!account) return fail("Conta não encontrada");
 
+  // Destino opcional da transferência. Transferência antiga sem destino continua
+  // valendo e conta apenas como saída da conta de origem.
+  let transferAccountId: string | null = null;
+  if (parsed.data.kind === "TRANSFER" && parsed.data.transferAccountId) {
+    if (parsed.data.transferAccountId === account.id) {
+      return fail("A conta de destino deve ser diferente da conta de origem");
+    }
+
+    const destination = await prisma.account.findFirst({
+      where: { id: parsed.data.transferAccountId, userId: user.id },
+      select: { id: true },
+    });
+    if (!destination) return fail("Conta de destino não encontrada");
+    transferAccountId = destination.id;
+  }
+
   let categoryId: string | null = null;
   if (parsed.data.kind !== "TRANSFER" && parsed.data.categoryId) {
     const category = await prisma.category.findFirst({
@@ -70,6 +90,7 @@ export async function saveEntryAction(
 
   const data = {
     accountId: account.id,
+    transferAccountId,
     categoryId,
     kind: parsed.data.kind,
     amountCents: Math.abs(amountCents),

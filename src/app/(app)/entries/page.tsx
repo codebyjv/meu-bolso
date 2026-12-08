@@ -32,6 +32,7 @@ import {
   toDateInputValue,
 } from "@/lib/format";
 import { formatBRL } from "@/lib/money";
+import { transferLabel } from "@/lib/transfers";
 import { cn } from "@/lib/utils";
 import { deleteEntryAction } from "@/server/actions/entries";
 import {
@@ -248,10 +249,20 @@ export default async function EntriesPage({
                   {formatDateBR(entry.date)}
                 </TableCell>
                 <TableCell>
-                  <p className="line-clamp-1 font-medium">{entry.description}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="line-clamp-1 font-medium">{entry.description}</p>
+                    {entry.status === "PLANNED" ? (
+                      <Badge variant="outline">Previsto</Badge>
+                    ) : null}
+                  </div>
                 </TableCell>
                 <TableCell className="hidden text-muted-foreground md:table-cell">
-                  {entry.account.name}
+                  {entry.kind === "TRANSFER" && entry.transferAccount
+                    ? transferLabel(
+                        entry.account.name,
+                        entry.transferAccount.name,
+                      )
+                    : entry.account.name}
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
                   {entry.category ? (
@@ -299,6 +310,7 @@ export default async function EntriesPage({
                       entry={{
                         id: entry.id,
                         accountId: entry.accountId,
+                        transferAccountId: entry.transferAccountId,
                         categoryId: entry.categoryId,
                         kind: entry.kind,
                         amountCents: entry.amountCents,

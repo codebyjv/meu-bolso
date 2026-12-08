@@ -58,5 +58,6 @@ export const ENTRY_KIND_LABEL: Record<string, string> = {
 export const ACCOUNT_TYPE_LABEL: Record<string, string> = {
   CASH: "Dinheiro",
   CHECKING: "Conta corrente",
+  SAVINGS: "Caixinha",
   CREDIT: "Cartão de crédito",
 };

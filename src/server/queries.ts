@@ -87,6 +87,7 @@ export async function listEntries(userId: string, filters: EntryFilters) {
     },
     include: {
       account: { select: { name: true } },
+      transferAccount: { select: { name: true } },
       category: { select: { name: true, color: true } },
     },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],

@@ -25,6 +25,14 @@ O Meu Bolso foi construído para reduzir esse trabalho. Ele centraliza contas, c
 | --- | --- |
 | ![Lista de lançamentos com filtros](docs/screenshots/entries.png) | ![Orçamento por categoria com barras de progresso](docs/screenshots/budgets.png) |
 
+| Finanças | Recorrentes |
+| --- | --- |
+| ![Caixinhas com saldo, meta e reserva de emergência](docs/screenshots/finances.png) | ![Regras de transações recorrentes com próxima data](docs/screenshots/recurring.png) |
+
+| Insights | Saúde financeira |
+| --- | --- |
+| ![Insights do mês com alertas e valores](docs/screenshots/insights.png) | ![Nota de saúde financeira com evolução e componentes](docs/screenshots/health.png) |
+
 <img src="docs/screenshots/dashboard-mobile.png" alt="Dashboard no celular" width="320" />
 
 ## Funcionalidades
@@ -39,6 +47,10 @@ O Meu Bolso foi construído para reduzir esse trabalho. Ele centraliza contas, c
 - **Importação de extrato:** OFX e CSV com pré-visualização, deduplicação pelo identificador do banco e categorização automática por regras.
 - **Orçamento mensal:** limite por categoria, com acompanhamento do gasto.
 - **Dashboard:** saldo, gastos do mês, comparativo com o mês anterior, gráfico por categoria e evolução dos últimos 6 meses.
+- **Finanças (caixinhas):** contas do tipo SAVINGS para separar dinheiro em cofrinhos, com meta, total guardado e reserva de emergência. Guardar e resgatar são transferências, portanto não entram como despesa e não inflam o patrimônio.
+- **Transações recorrentes:** aluguel, assinaturas e salário com frequência diária, semanal, mensal ou anual, início e fim opcionais. As ocorrências vencidas são geradas ao abrir o app, com opção de pular ou pausar.
+- **Insights:** leitura dos lançamentos com regras de negócio, como categoria que mais cresceu, gasto com delivery, despesas fixas sobre a renda, economia em relação ao mês anterior e orçamento estourado.
+- **Saúde financeira:** nota de 0 a 100 com seis componentes (reserva, poupança, despesas fixas, despesa sobre receita, regularidade e evolução do patrimônio), com a conta aberta e evolução de 6 meses.
 - **Exportação CSV:** download dos lançamentos para análise externa.
 
 ## Demo
@@ -96,6 +108,10 @@ flowchart LR
 - **Sessão em cookie assinado (jose), não JWT no localStorage.** O token fica em um cookie `httpOnly`, fora do alcance de JavaScript, o que reduz a exposição a XSS. A verificação acontece no servidor a cada requisição. Detalhes no [ADR 0002](docs/adr/0002-sessao-em-cookie-assinado.md).
 - **Parser OFX próprio e testado, em vez de biblioteca.** Extratos brasileiros misturam SGML e XML, e as bibliotecas disponíveis variam bastante no que aceitam. Um parser pequeno, coberto por testes com arquivos reais, dá previsibilidade e mensagens de erro melhores. Detalhes no [ADR 0003](docs/adr/0003-parser-ofx-proprio.md).
 - **Recuperação de senha com token de uso único.** O link enviado por e-mail carrega um token aleatório de 32 bytes, e o banco guarda apenas o hash SHA-256, com validade de 60 minutos. A resposta é sempre a mesma, para não revelar se o e-mail existe, e a troca de senha invalida sessões antigas via `User.sessionVersion`. Detalhes no [ADR 0004](docs/adr/0004-recuperacao-de-senha.md).
+- **Caixinhas como contas e transferências reais.** Uma caixinha é uma conta do tipo `SAVINGS`, e guardar ou resgatar é uma `Entry` do tipo `TRANSFER` com origem e destino. O dinheiro muda de lugar sem virar despesa. Detalhes no [ADR 0005](docs/adr/0005-caixinhas-por-transferencia.md).
+- **Recorrência gerada sob demanda, sem cron.** Ao abrir o app, `ensureRecurringEntries` cria os lançamentos vencidos das regras ativas, de forma idempotente, e avança a próxima data. Detalhes no [ADR 0006](docs/adr/0006-recorrencia-sob-demanda.md).
+- **Insights por regras, sem modelo de linguagem.** As conclusões saem de SQL e funções puras com histórico mínimo, número visível e link para os lançamentos. Nenhum texto é inventado. Detalhes no [ADR 0007](docs/adr/0007-insights-por-regras.md).
+- **Saúde financeira calculada na hora.** A nota de 0 a 100 soma seis componentes com peso definido, mostra a conta aberta de cada um e usa os lançamentos para reconstruir os saldos históricos, sem tabela de notas. Detalhes no [ADR 0008](docs/adr/0008-saude-financeira.md).
 - **Deduplicação por `externalId` (FITID).** O identificador do banco é gravado em `externalId`, com unicidade por usuário. Reimportar o mesmo arquivo — ou um período sobreposto — não cria lançamentos duplicados.
 
 ## Como rodar localmente
@@ -183,7 +199,7 @@ O repositório já está pronto para deploy. O passo a passo usado é:
 
 ## Testes
 
-Os testes unitários cobrem os parsers de OFX e CSV, as funções de dinheiro (conversão e formatação em centavos) e a categorização por regras. São 35 testes em 4 arquivos:
+Os testes unitários cobrem os parsers de OFX e CSV, as funções de dinheiro (conversão e formatação em centavos), a categorização por regras, o calendário das recorrências, as transferências entre contas, as regras de insights e o cálculo da nota de saúde. São 129 testes em 10 arquivos:
 
 ```bash
 npm test
@@ -203,15 +219,15 @@ O Playwright não sobe a aplicação automaticamente (veja o comentário em `pla
 ```text
 meu-bolso/
 ├── prisma/
-│   ├── schema.prisma      # modelos User, Account, Category, Entry, Rule, Budget
+│   ├── schema.prisma      # modelos User, Account, Category, Entry, Rule, Budget, RecurringRule
 │   ├── migrations/        # histórico de migrations
 │   └── seed.ts            # conta e dados de demonstração
 ├── src/
-│   ├── app/               # rotas do App Router (auth, dashboard, contas, etc.)
+│   ├── app/               # rotas do App Router (auth, dashboard, finanças, insights, saúde, etc.)
 │   ├── components/        # componentes de interface reutilizáveis
-│   ├── lib/               # parsers, dinheiro, categorização, validação, e-mail e tokens
+│   ├── lib/               # parsers, dinheiro, recorrência, transferências, insights e saúde
 │   └── server/            # sessão, autenticação e acesso a dados
-├── tests/                 # testes unitários (Vitest)
+├── tests/                 # testes unitários de parsers e utilitários (Vitest)
 ├── e2e/                   # testes de ponta a ponta (Playwright)
 ├── docs/
 │   ├── adr/               # decisões de arquitetura

@@ -95,6 +95,7 @@ export default async function SettingsPage({
             <CardTitle>Adicionar conta</CardTitle>
             <CardDescription>
               Contas corrente, cartão e dinheiro aparecem nos lançamentos e no saldo.
+              Caixinhas aparecem em Finanças.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -125,10 +126,17 @@ export default async function SettingsPage({
                       <Badge variant="secondary">
                         {ACCOUNT_TYPE_LABEL[account.type] ?? account.type}
                       </Badge>
+                      {account.reserve ? (
+                        <Badge variant="success">Reserva</Badge>
+                      ) : null}
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="tabular text-sm text-muted-foreground">
-                        Inicial {formatBRL(account.initialBalanceCents)}
+                        {account.type === "SAVINGS"
+                          ? account.goalCents
+                            ? `Meta ${formatBRL(account.goalCents)}`
+                            : "Sem meta"
+                          : `Inicial ${formatBRL(account.initialBalanceCents)}`}
                       </span>
                       <form action={archiveAccountAction}>
                         <input type="hidden" name="id" value={account.id} />

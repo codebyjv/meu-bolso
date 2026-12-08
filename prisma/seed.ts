@@ -186,6 +186,26 @@ async function main() {
     },
   });
 
+  const reservePot = await prisma.account.create({
+    data: {
+      userId: user.id,
+      name: "Reserva de emergência",
+      type: "SAVINGS",
+      initialBalanceCents: 0,
+      reserve: true,
+      goalCents: 1500000,
+    },
+  });
+  const tripPot = await prisma.account.create({
+    data: {
+      userId: user.id,
+      name: "Caixinha viagem",
+      type: "SAVINGS",
+      initialBalanceCents: 0,
+      goalCents: 800000,
+    },
+  });
+
   console.log("Gerando lançamentos dos últimos 4 meses...");
   const entries = [];
   for (const offset of [-3, -2, -1, 0]) {
@@ -202,6 +222,61 @@ async function main() {
     }
   }
   await prisma.entry.createMany({ data: entries });
+
+  // Transferências mensais para as caixinhas (não entram como despesa).
+  const potTransfers = [-3, -2, -1, 0].flatMap((offset) => [
+    {
+      userId: user.id,
+      accountId: checking.id,
+      transferAccountId: reservePot.id,
+      kind: "TRANSFER" as const,
+      amountCents: 50000,
+      date: dateFor(offset, 6),
+      description: "Guardar na reserva de emergência",
+    },
+    {
+      userId: user.id,
+      accountId: checking.id,
+      transferAccountId: tripPot.id,
+      kind: "TRANSFER" as const,
+      amountCents: 20000,
+      date: dateFor(offset, 7),
+      description: "Guardar na caixinha viagem",
+    },
+  ]);
+  await prisma.entry.createMany({ data: potTransfers });
+
+  console.log("Criando despesas e receitas recorrentes...");
+  const recurringPlan = [
+    { description: "Aluguel apartamento", amountCents: 180000, kind: "EXPENSE" as const, category: "Moradia", day: 10 },
+    { description: "Netflix assinatura", amountCents: 3990, kind: "EXPENSE" as const, category: "Assinaturas", day: 8 },
+    { description: "Academia Smart Fit", amountCents: 8990, kind: "EXPENSE" as const, category: "Saúde", day: 6 },
+    { description: "Salário WL Pesos Padrão", amountCents: 520000, kind: "INCOME" as const, category: "Salário", day: 5 },
+  ];
+
+  for (const rule of recurringPlan) {
+    const created = await prisma.recurringRule.create({
+      data: {
+        userId: user.id,
+        accountId: rule.category === "Assinaturas" ? card.id : checking.id,
+        categoryId: categoryIds.get(rule.category) ?? null,
+        description: rule.description,
+        amountCents: rule.amountCents,
+        kind: rule.kind,
+        frequency: "MONTHLY",
+        interval: 1,
+        startDate: dateFor(-3, rule.day),
+        nextRunDate: dateFor(1, rule.day),
+        autoPost: true,
+        active: true,
+      },
+    });
+
+    await prisma.entry.updateMany({
+      where: { userId: user.id, description: rule.description },
+      data: { recurringRuleId: created.id },
+    });
+  }
 
   const budgetPlan: { category: string; limitCents: number }[] = [
     { category: "Alimentação", limitCents: 90000 },

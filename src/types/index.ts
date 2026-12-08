@@ -1,6 +1,51 @@
 export type EntryKind = "INCOME" | "EXPENSE" | "TRANSFER";
 export type CategoryKind = "INCOME" | "EXPENSE";
-export type AccountType = "CASH" | "CHECKING" | "CREDIT";
+export type AccountType = "CASH" | "CHECKING" | "SAVINGS" | "CREDIT";
+export type EntryStatus = "PLANNED" | "CONFIRMED";
+export type RecurringFrequency = "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
+
+/** Conta com saldo calculado a partir dos lançamentos. */
+export interface AccountBalance {
+  id: string;
+  name: string;
+  type: AccountType;
+  reserve: boolean;
+  goalCents: number | null;
+  balanceCents: number;
+}
+
+/** Insight financeiro derivado dos lançamentos. */
+export interface Insight {
+  id: string;
+  /** alert = algo para olhar, positive = boa notícia, neutral = informativo */
+  tone: "alert" | "positive" | "neutral";
+  title: string;
+  detail: string;
+  metricCents?: number;
+  /** Percentual de variação, quando faz sentido */
+  changePercent?: number;
+  href?: string;
+}
+
+export interface HealthComponent {
+  key: string;
+  label: string;
+  weight: number;
+  /** 0 a 1 */
+  score: number;
+  points: number;
+  detail: string;
+}
+
+export interface HealthScore {
+  month: string;
+  score: number;
+  band: "critical" | "warning" | "healthy" | "excellent";
+  components: HealthComponent[];
+  /** Dados insuficientes para calcular com honestidade */
+  insufficientData: boolean;
+}
+
 
 /** Uma transação lida de um arquivo OFX ou CSV, antes de virar lançamento. */
 export interface ParsedTransaction {

@@ -4,9 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
+  HeartPulse,
   LayoutDashboard,
   LogOut,
+  PiggyBank,
+  Repeat,
   Settings,
+  Sparkles,
   Target,
   Upload,
   Wallet,
@@ -22,6 +26,10 @@ const NAV_ITEMS = [
   { href: "/entries", label: "Lançamentos", icon: ArrowLeftRight },
   { href: "/import", label: "Importar", icon: Upload },
   { href: "/budgets", label: "Orçamento", icon: Target },
+  { href: "/finances", label: "Finanças", icon: PiggyBank },
+  { href: "/recurring", label: "Recorrentes", icon: Repeat },
+  { href: "/insights", label: "Insights", icon: Sparkles },
+  { href: "/health", label: "Saúde", icon: HeartPulse },
   { href: "/settings", label: "Ajustes", icon: Settings },
 ];
 
