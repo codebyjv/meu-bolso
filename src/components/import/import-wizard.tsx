@@ -139,7 +139,7 @@ export function ImportWizard({
         <CardHeader>
           <div className="flex items-center gap-2">
             <CheckCircle2
-              className="h-5 w-5 text-emerald-600 dark:text-emerald-400"
+              className="h-5 w-5 text-stamp-green"
               aria-hidden="true"
             />
             <CardTitle>Importação concluída</CardTitle>
@@ -190,7 +190,7 @@ export function ImportWizard({
                 type="file"
                 accept=".ofx,.qfx,.csv,.txt"
                 required
-                className="cursor-pointer file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm file:font-medium"
+                className="cursor-pointer file:mr-3 file:border-2 file:border-ink file:bg-paper file:px-3 file:py-1 file:font-mono file:text-xs file:font-bold file:uppercase file:tracking-wider"
               />
               <p className="text-xs text-muted-foreground">
                 Tamanho máximo de 5 MB. Nada é salvo antes da confirmação.
@@ -349,7 +349,7 @@ export function ImportWizard({
                       className={cn(
                         "tabular whitespace-nowrap text-right font-medium",
                         row.amountCents > 0
-                          ? "text-emerald-600 dark:text-emerald-400"
+                          ? "text-stamp-green"
                           : "text-foreground",
                       )}
                     >

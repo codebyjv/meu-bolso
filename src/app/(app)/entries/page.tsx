@@ -15,23 +15,13 @@ import {
   Input,
   Label,
   Select,
-  Table,
-  TableBody,
-  TableCell,
-  TableEmpty,
-  TableHead,
-  TableHeader,
-  TableRow,
   buttonVariants,
 } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { DEMO_READ_ONLY_MESSAGE } from "@/lib/demo";
-import {
-  ENTRY_KIND_LABEL,
-  formatDateBR,
-  toDateInputValue,
-} from "@/lib/format";
+import { ENTRY_KIND_LABEL, formatDateBR, toDateInputValue } from "@/lib/format";
 import { formatBRL } from "@/lib/money";
+import { groupStampColor } from "@/lib/spending-groups";
 import { transferLabel } from "@/lib/transfers";
 import { cn } from "@/lib/utils";
 import { deleteEntryAction } from "@/server/actions/entries";
@@ -98,16 +88,20 @@ export default async function EntriesPage({
     .reduce((sum, entry) => sum + entry.amountCents, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {showDemoWarning ? (
         <Alert variant="warning" title="Conta de demonstração">
           {DEMO_READ_ONLY_MESSAGE}
         </Alert>
       ) : null}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+      <header className="flex flex-col gap-4 border-b-2 border-ink pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Lançamentos</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="ui-label text-ink/55">Extrato / Bobina contínua</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+            Lançamentos
+          </h1>
+          <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-wider text-ink/55">
             {entries.length} lançamento{entries.length === 1 ? "" : "s"} encontrado
             {entries.length === 1 ? "" : "s"}
           </p>
@@ -116,7 +110,7 @@ export default async function EntriesPage({
       </header>
 
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className="pt-5">
           <form method="get" className="grid gap-3 md:grid-cols-6">
             <div className="space-y-1 md:col-span-2">
               <Label htmlFor="filtro-q">Buscar</Label>
@@ -199,147 +193,177 @@ export default async function EntriesPage({
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-        <span>
-          Entradas:{" "}
-          <strong className="font-medium text-emerald-600 dark:text-emerald-400">
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div className="border-2 border-ink bg-paper-raised p-2.5 shadow-hard-sm">
+          <p className="ui-label text-ink/50">Entradas</p>
+          <p className="tabular mt-1 text-sm font-bold text-stamp-green">
             {formatBRL(totalIn)}
-          </strong>
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          Saídas:{" "}
-          <strong className="font-medium text-destructive">{formatBRL(totalOut)}</strong>
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          Resultado:{" "}
-          <strong className="tabular font-medium text-foreground">
+          </p>
+        </div>
+        <div className="border-2 border-ink bg-paper-raised p-2.5 shadow-hard-sm">
+          <p className="ui-label text-ink/50">Saídas</p>
+          <p className="tabular mt-1 text-sm font-bold text-stamp-red">
+            {formatBRL(totalOut)}
+          </p>
+        </div>
+        <div className="border-2 border-ink bg-ink p-2.5 text-paper shadow-hard-accent">
+          <p className="ui-label text-paper/55">Resultado</p>
+          <p className="tabular mt-1 text-sm font-bold text-accent">
             {formatBRL(totalIn - totalOut)}
-          </strong>
-        </span>
+          </p>
+        </div>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Data</TableHead>
-            <TableHead>Descrição</TableHead>
-            <TableHead className="hidden md:table-cell">Conta</TableHead>
-            <TableHead className="hidden sm:table-cell">Categoria</TableHead>
-            <TableHead className="hidden lg:table-cell">Tipo</TableHead>
-            <TableHead className="text-right">Valor</TableHead>
-            <TableHead className="w-24 text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
+      <section aria-label="Extrato carimbado" className="receipt mx-auto max-w-4xl">
+        <div className="receipt-teeth" aria-hidden="true" />
+        <div className="px-4 pb-4 pt-4 sm:px-6">
+          <div className="text-center">
+            <p className="font-mono text-[0.55rem] uppercase tracking-[0.32em] text-ink/50">
+              Meu Bolso / Extrato
+            </p>
+            <h2 className="mt-1 text-lg font-bold uppercase tracking-[0.14em]">
+              Comprovante de lançamentos
+            </h2>
+            <p className="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-ink/45">
+              {entries.length} registro{entries.length === 1 ? "" : "s"} / somente leitura
+            </p>
+          </div>
+
+          <div className="my-4 dashed-rule" />
+
+          <div className="mb-2 flex items-center justify-between font-mono text-[0.55rem] uppercase tracking-[0.18em] text-ink/45">
+            <span>Data / descrição</span>
+            <span>Valor</span>
+          </div>
+
           {entries.length === 0 ? (
-            <TableEmpty
-              colSpan={7}
-              title="Nenhum lançamento encontrado"
-              description="Ajuste os filtros ou registre um novo lançamento."
-              action={
-                <NewEntryButton accounts={accountOptions} categories={categoryOptions} />
-              }
-            />
+            <div className="flex flex-col items-center gap-3 py-12 text-center">
+              <span className="stamp stamp-red">[VAZIO]</span>
+              <p className="text-sm font-semibold">Nenhum lançamento encontrado</p>
+              <p className="max-w-xs text-sm text-ink/55">
+                Ajuste os filtros ou registre um novo lançamento.
+              </p>
+              <NewEntryButton accounts={accountOptions} categories={categoryOptions} />
+            </div>
           ) : (
-            entries.map((entry) => (
-              <TableRow key={entry.id}>
-                <TableCell className="whitespace-nowrap text-muted-foreground">
-                  {formatDateBR(entry.date)}
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="line-clamp-1 font-medium">{entry.description}</p>
-                    {entry.status === "PLANNED" ? (
-                      <Badge variant="outline">Previsto</Badge>
-                    ) : null}
-                  </div>
-                </TableCell>
-                <TableCell className="hidden text-muted-foreground md:table-cell">
-                  {entry.kind === "TRANSFER" && entry.transferAccount
-                    ? transferLabel(
-                        entry.account.name,
-                        entry.transferAccount.name,
-                      )
-                    : entry.account.name}
-                </TableCell>
-                <TableCell className="hidden sm:table-cell">
-                  {entry.category ? (
-                    <Badge variant="secondary">
+            <ul>
+              {entries.map((entry) => (
+                <li key={entry.id} className="ledger-row py-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[0.62rem] text-ink/50">
+                          {formatDateBR(entry.date)}
+                        </span>
+                        <p className="min-w-0 truncate text-sm font-semibold">
+                          {entry.description}
+                        </p>
+                        {entry.status === "PLANNED" ? (
+                          <Badge variant="outline">Previsto</Badge>
+                        ) : null}
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        {entry.category ? (
+                          <span
+                            className="stamp stamp-tilt"
+                            style={{ color: groupStampColor(entry.category.name, entry.kind) }}
+                          >
+                            [{entry.category.name}]
+                          </span>
+                        ) : (
+                          <span className="stamp stamp-tilt text-ink/45">[SEM CATEGORIA]</span>
+                        )}
+                        <span
+                          className={cn(
+                            "stamp stamp-tilt-right",
+                            entry.kind === "INCOME"
+                              ? "stamp-green"
+                              : entry.kind === "TRANSFER"
+                                ? "stamp-blue"
+                                : "stamp-red",
+                          )}
+                        >
+                          [{ENTRY_KIND_LABEL[entry.kind]}]
+                        </span>
+                        <span className="font-mono text-[0.55rem] uppercase tracking-wider text-ink/40">
+                          {entry.kind === "TRANSFER" && entry.transferAccount
+                            ? transferLabel(
+                                entry.account.name,
+                                entry.transferAccount.name,
+                              )
+                            : entry.account.name}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-1.5">
                       <span
-                        className="mr-1.5 h-2 w-2 rounded-full"
-                        style={{ backgroundColor: entry.category.color }}
-                        aria-hidden="true"
-                      />
-                      {entry.category.name}
-                    </Badge>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">Sem categoria</span>
-                  )}
-                </TableCell>
-                <TableCell className="hidden lg:table-cell">
-                  <Badge
-                    variant={
-                      entry.kind === "INCOME"
-                        ? "success"
-                        : entry.kind === "TRANSFER"
-                          ? "outline"
-                          : "destructive"
-                    }
-                  >
-                    {ENTRY_KIND_LABEL[entry.kind]}
-                  </Badge>
-                </TableCell>
-                <TableCell
-                  className={cn(
-                    "tabular whitespace-nowrap text-right font-medium",
-                    entry.kind === "INCOME"
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-foreground",
-                  )}
-                >
-                  {entry.kind === "INCOME" ? "+" : entry.kind === "EXPENSE" ? "−" : ""}
-                  {formatBRL(entry.amountCents)}
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-1">
-                    <EditEntryButton
-                      accounts={accountOptions}
-                      categories={categoryOptions}
-                      entry={{
-                        id: entry.id,
-                        accountId: entry.accountId,
-                        transferAccountId: entry.transferAccountId,
-                        categoryId: entry.categoryId,
-                        kind: entry.kind,
-                        amountCents: entry.amountCents,
-                        date: toDateInputValue(entry.date),
-                        description: entry.description,
-                      }}
-                    />
-                    <form action={deleteEntryAction}>
-                      <input type="hidden" name="id" value={entry.id} />
-                      <ConfirmSubmitButton
-                        message={`Excluir "${entry.description}"? Essa ação não pode ser desfeita.`}
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Excluir ${entry.description}`}
-                        className="text-muted-foreground hover:text-destructive"
+                        className={cn(
+                          "tabular whitespace-nowrap font-mono text-sm font-bold",
+                          entry.kind === "INCOME"
+                            ? "text-stamp-green"
+                            : entry.kind === "TRANSFER"
+                              ? "text-stamp-blue"
+                              : "text-ink",
+                        )}
                       >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </ConfirmSubmitButton>
-                    </form>
+                        {entry.kind === "INCOME" ? "+" : entry.kind === "EXPENSE" ? "-" : ""}
+                        {formatBRL(entry.amountCents)}
+                      </span>
+                      <div className="flex justify-end gap-1">
+                        <EditEntryButton
+                          accounts={accountOptions}
+                          categories={categoryOptions}
+                          entry={{
+                            id: entry.id,
+                            accountId: entry.accountId,
+                            transferAccountId: entry.transferAccountId,
+                            categoryId: entry.categoryId,
+                            kind: entry.kind,
+                            amountCents: entry.amountCents,
+                            date: toDateInputValue(entry.date),
+                            description: entry.description,
+                          }}
+                        />
+                        <form action={deleteEntryAction}>
+                          <input type="hidden" name="id" value={entry.id} />
+                          <ConfirmSubmitButton
+                            message={`Excluir "${entry.description}"? Essa ação não pode ser desfeita.`}
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Excluir ${entry.description}`}
+                            className="h-8 w-8 text-ink/45 hover:text-stamp-red"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </ConfirmSubmitButton>
+                        </form>
+                      </div>
+                    </div>
                   </div>
-                </TableCell>
-              </TableRow>
-            ))
+                </li>
+              ))}
+            </ul>
           )}
-        </TableBody>
-      </Table>
+
+          <div className="my-4 dashed-rule" />
+
+          <div className="flex items-center justify-between">
+            <span className="stamp stamp-green stamp-tilt">[PAGO // OK]</span>
+            <span className="font-mono text-[0.6rem] uppercase tracking-[0.15em] text-ink/50">
+              {entries.length} itens
+            </span>
+          </div>
+
+          <div className="barcode mt-4" aria-hidden="true" />
+          <p className="mt-1 text-center font-mono text-[0.5rem] tracking-[0.25em] text-ink/45">
+            MB-EXTRATO / {String(entries.length).padStart(4, "0")}
+          </p>
+        </div>
+        <div className="receipt-teeth rotate-180" aria-hidden="true" />
+      </section>
 
       {entries.length >= 300 ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-center font-mono text-[0.6rem] uppercase tracking-wider text-ink/45">
           Exibindo no máximo 300 lançamentos. Refine os filtros para ver outros períodos.
         </p>
       ) : null}

@@ -9,10 +9,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          "flex h-10 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground shadow-sm transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "flex h-10 w-full border-2 border-ink bg-paper-raised px-3 py-2 text-sm text-ink transition-colors",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-0",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          "aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/30",
+          "aria-[invalid=true]:border-stamp-red aria-[invalid=true]:ring-stamp-red/30",
           className,
         )}
         {...props}

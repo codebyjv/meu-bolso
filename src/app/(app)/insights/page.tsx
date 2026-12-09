@@ -37,10 +37,15 @@ export default async function InsightsPage({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 border-b-2 border-ink pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Insights</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="ui-label text-ink/55">
+            Leitura / {monthLabel(month)}
+          </p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+            Insights
+          </h1>
+          <p className="mt-1 text-sm text-ink/60">
             O que chama atenção em{" "}
             <span className="capitalize">{monthLabel(month)}</span>
           </p>

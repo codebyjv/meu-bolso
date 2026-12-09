@@ -49,10 +49,13 @@ export default async function FinancesPage() {
         </Alert>
       ) : null}
 
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 border-b-2 border-ink pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Finanças</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="ui-label text-ink/55">Reserva / Caixinhas</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+            Finanças
+          </h1>
+          <p className="mt-1 text-sm text-ink/60">
             Caixinhas para separar objetivos e a reserva de emergência.
           </p>
         </div>
@@ -178,7 +181,7 @@ export default async function FinancesPage() {
                       <TableCell
                         className={cn(
                           "tabular whitespace-nowrap text-right font-medium",
-                          entrada && "text-emerald-600 dark:text-emerald-400",
+                          entrada && "text-stamp-green",
                         )}
                       >
                         {entrada ? "+" : "−"}

@@ -27,49 +27,52 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} barGap={4} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid
-            strokeDasharray="3 3"
+            strokeDasharray="2 4"
             vertical={false}
-            stroke="hsl(var(--border))"
+            stroke="rgba(18, 18, 18, 0.22)"
           />
           <XAxis
             dataKey="label"
             tickLine={false}
-            axisLine={false}
-            fontSize={12}
-            stroke="hsl(var(--muted-foreground))"
+            axisLine={{ stroke: "#121212", strokeWidth: 2 }}
+            fontSize={11}
+            tick={{ fontFamily: "JetBrains Mono, monospace" }}
+            stroke="#121212"
           />
           <YAxis
             tickFormatter={(value) => formatCompactBRL(Number(value))}
             tickLine={false}
-            axisLine={false}
+            axisLine={{ stroke: "#121212", strokeWidth: 2 }}
             width={80}
-            fontSize={12}
-            stroke="hsl(var(--muted-foreground))"
+            fontSize={11}
+            tick={{ fontFamily: "JetBrains Mono, monospace" }}
+            stroke="#121212"
           />
           <Tooltip
             formatter={(value) => formatBRL(Number(value))}
             contentStyle={{
-              borderRadius: 8,
-              border: "1px solid hsl(var(--border))",
-              background: "hsl(var(--card))",
-              color: "hsl(var(--card-foreground))",
+              borderRadius: 0,
+              border: "2px solid #121212",
+              background: "#fbf9f4",
+              color: "#121212",
               fontSize: 12,
+              boxShadow: "3px 3px 0 #121212",
             }}
           />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+          <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
           <Bar
             dataKey="incomeCents"
             name="Receitas"
-            fill="#16a34a"
-            radius={[4, 4, 0, 0]}
-            maxBarSize={28}
+            fill="#1f6b4f"
+            radius={[0, 0, 0, 0]}
+            maxBarSize={26}
           />
           <Bar
             dataKey="expenseCents"
             name="Despesas"
-            fill="#ef4444"
-            radius={[4, 4, 0, 0]}
-            maxBarSize={28}
+            fill="#b3261e"
+            radius={[0, 0, 0, 0]}
+            maxBarSize={26}
           />
         </BarChart>
       </ResponsiveContainer>

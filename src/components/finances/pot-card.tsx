@@ -155,9 +155,7 @@ export function PotCard({
               <span
                 className={cn(
                   "tabular font-medium",
-                  progress.reached
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-muted-foreground",
+                  progress.reached ? "text-stamp-green" : "text-muted-foreground",
                 )}
               >
                 {progress.percentage}%
@@ -170,7 +168,7 @@ export function PotCard({
             <p
               className={cn(
                 "text-xs text-muted-foreground",
-                progress.reached && "text-emerald-600 dark:text-emerald-400",
+                progress.reached && "text-stamp-green",
               )}
             >
               {progress.reached

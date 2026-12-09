@@ -26,9 +26,12 @@ export default async function ImportPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Importar extrato</h1>
-        <p className="text-sm text-muted-foreground">
+      <header className="border-b-2 border-ink pb-4">
+        <p className="ui-label text-ink/55">Entrada de dados / OFX e CSV</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+          Importar extrato
+        </h1>
+        <p className="mt-1 text-sm text-ink/60">
           Envie o OFX ou CSV do banco, revise as transações e confirme. Transações
           repetidas são ignoradas automaticamente.
         </p>
@@ -71,7 +74,7 @@ export default async function ImportPage() {
         </p>
       </Alert>
 
-      <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+      <div className="flex items-start gap-3 border-2 border-ink bg-paper-raised p-4 text-sm text-ink/60 shadow-hard-sm">
         <FileSpreadsheet className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <p>
           CSV aceito: primeira linha com cabeçalho contendo data, valor e descrição

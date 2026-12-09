@@ -241,7 +241,7 @@ function RecurringForm({
         </div>
       </div>
 
-      <label className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-sm">
+      <label className="flex items-start gap-2 border-2 border-dashed border-ink/40 bg-paper p-3 text-sm">
         <input
           type="checkbox"
           name="autoPost"

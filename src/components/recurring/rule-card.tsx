@@ -102,9 +102,7 @@ export function RuleCard({
           <p
             className={cn(
               "tabular whitespace-nowrap text-lg font-semibold",
-              rule.kind === "INCOME"
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-foreground",
+              rule.kind === "INCOME" ? "text-stamp-green" : "text-foreground",
             )}
           >
             {rule.kind === "INCOME" ? "+" : "−"}

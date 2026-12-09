@@ -3,6 +3,7 @@ import { Alert } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { isDemoUser } from "@/lib/demo";
 import { ensureRecurringEntries } from "@/server/recurring";
+import { listCategories } from "@/server/queries";
 
 export default async function ProtectedLayout({
   children,
@@ -20,8 +21,15 @@ export default async function ProtectedLayout({
     }
   }
 
+  const categories = await listCategories(user.id);
+  const keypadCategories = categories.map((category) => ({
+    id: category.id,
+    name: category.name,
+    kind: category.kind,
+  }));
+
   return (
-    <AppShell user={user}>
+    <AppShell user={user} categories={keypadCategories}>
       <div className="space-y-6">
         {demo ? (
           <Alert variant="info" title="Conta de demonstração">

@@ -103,7 +103,7 @@ export function Dialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-ink/40"
         aria-hidden="true"
         onClick={() => onOpenChange(false)}
       />
@@ -115,14 +115,17 @@ export function Dialog({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative z-10 grid w-full max-w-lg gap-4 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg outline-none",
+          "relative z-10 grid w-full max-w-lg gap-4 border-2 border-ink bg-paper-raised p-5 text-card-foreground shadow-hard outline-none",
           "animate-in fade-in-0 zoom-in-95",
           className,
         )}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col space-y-1.5 pr-8 text-left">
-          <h2 id={titleId} className="text-lg font-semibold leading-none tracking-tight">
+          <h2
+            id={titleId}
+            className="font-mono text-xs font-bold uppercase tracking-[0.16em] leading-none"
+          >
             {title}
           </h2>
           {description ? (
@@ -136,8 +139,8 @@ export function Dialog({
           type="button"
           onClick={() => onOpenChange(false)}
           className={cn(
-            "absolute right-4 top-4 rounded-md p-1 text-muted-foreground opacity-70 transition-opacity",
-            "hover:opacity-100 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "absolute right-3 top-3 border-2 border-ink bg-paper-raised p-1 text-ink transition-colors",
+            "hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
           )}
           aria-label="Fechar"
         >

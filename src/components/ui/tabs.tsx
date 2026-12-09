@@ -72,7 +72,7 @@ export function Tabs({ tabs, defaultId, className }: TabsProps) {
       <div
         role="tablist"
         aria-orientation="horizontal"
-        className="inline-flex h-10 items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground"
+        className="inline-flex h-10 items-center gap-1 border-2 border-ink bg-paper-raised p-1 text-muted-foreground"
       >
         {tabs.map((tab, index) => {
           const selected = tab.id === activeId;
@@ -91,12 +91,12 @@ export function Tabs({ tabs, defaultId, className }: TabsProps) {
               onClick={() => setActiveId(tab.id)}
               onKeyDown={(e) => onKeyDown(e, index)}
               className={cn(
-                "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-all",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 font-mono text-[0.65rem] font-bold uppercase tracking-wider transition-all",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
                 "disabled:pointer-events-none disabled:opacity-50",
                 selected
-                  ? "bg-background text-foreground shadow-sm"
-                  : "hover:bg-background/60 hover:text-foreground",
+                  ? "bg-ink text-paper"
+                  : "hover:bg-accent/30 hover:text-ink",
               )}
             >
               {tab.label}
@@ -112,7 +112,7 @@ export function Tabs({ tabs, defaultId, className }: TabsProps) {
           role="tabpanel"
           aria-labelledby={`tab-${activeTab.id}`}
           tabIndex={0}
-          className="mt-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
         >
           {activeTab.content}
         </div>

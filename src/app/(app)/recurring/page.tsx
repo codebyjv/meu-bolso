@@ -87,12 +87,13 @@ export default async function RecurringPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 border-b-2 border-ink pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <p className="ui-label text-ink/55">Rotina / Regras</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
             Transações recorrentes
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-ink/60">
             {ruleViews.length === 0
               ? "Cadastre receitas e despesas que se repetem no tempo."
               : `${ruleViews.length} regra${ruleViews.length === 1 ? "" : "s"} cadastrada${
@@ -112,7 +113,7 @@ export default async function RecurringPage() {
       {ruleViews.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <span className="rounded-full bg-muted p-3">
+            <span className="border-2 border-ink bg-paper p-3">
               <Repeat className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
             </span>
             <div className="space-y-1">

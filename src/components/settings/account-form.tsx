@@ -84,7 +84,7 @@ export function AccountForm() {
       ) : null}
 
       {isSavings ? (
-        <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+        <p className="border-2 border-dashed border-ink/40 bg-paper p-3 text-xs text-ink/60">
           A caixinha começa com saldo zero. Guarde e resgate valores pela tela de
           Finanças.
         </p>

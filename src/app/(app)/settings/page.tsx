@@ -64,10 +64,13 @@ export default async function SettingsPage({
           {DEMO_READ_ONLY_MESSAGE}
         </Alert>
       ) : null}
-      <header className="space-y-3">
+      <header className="space-y-3 border-b-2 border-ink pb-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="ui-label text-ink/55">Sistema / Preferências</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+            Ajustes
+          </h1>
+          <p className="mt-1 text-sm text-ink/60">
             Contas, categorias, regras de categorização e exportação dos dados.
           </p>
         </div>
@@ -198,7 +201,7 @@ export default async function SettingsPage({
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            className="h-2.5 w-2.5 shrink-0 border border-ink"
                             style={{ backgroundColor: category.color }}
                             aria-hidden="true"
                           />

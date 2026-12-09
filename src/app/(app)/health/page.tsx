@@ -78,16 +78,16 @@ function HistoryChart({
 
             <div
               className={cn(
-                "flex h-32 w-full items-end justify-center rounded-md bg-muted/50 px-1 pt-1",
-                isSelected && "ring-2 ring-primary/40",
+                "flex h-32 w-full items-end justify-center border-2 border-ink bg-paper-raised px-1 pt-1",
+                isSelected && "ring-2 ring-ink/50",
               )}
               aria-hidden="true"
             >
               {point.score === null || band === null ? (
-                <div className="h-1.5 w-full rounded bg-muted-foreground/25" />
+                <div className="h-1.5 w-full bg-muted-foreground/25" />
               ) : (
                 <div
-                  className={cn("w-full rounded-t", HEALTH_BAND_BAR[band])}
+                  className={cn("w-full", HEALTH_BAND_BAR[band])}
                   style={{ height: `${Math.max(4, point.score)}%` }}
                 />
               )}
@@ -119,10 +119,10 @@ function BandLegend({ currentBand }: { currentBand: HealthBand | null }) {
           <li
             key={band}
             className={cn(
-              "rounded-lg border px-3 py-2 text-xs leading-relaxed",
+              "border-2 px-3 py-2 text-xs leading-relaxed",
               isCurrent
                 ? HEALTH_BAND_BADGE[band]
-                : "border-border text-muted-foreground",
+                : "border-ink/25 text-muted-foreground",
             )}
           >
             <span className="font-semibold">{HEALTH_BAND_LABEL[band]}</span>
@@ -153,12 +153,15 @@ export default async function HealthPage({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 border-b-2 border-ink pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <p className="ui-label text-ink/55">
+            Diagnóstico / {monthLabel(month)}
+          </p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
             Saúde financeira
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-ink/60">
             Nota de 0 a 100 de{" "}
             <span className="capitalize">{monthLabel(month)}</span>, calculada
             somente com lançamentos confirmados.
@@ -215,7 +218,7 @@ export default async function HealthPage({
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <span
                     className={cn(
-                      "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                      "inline-flex items-center border-2 px-2 py-0.5 font-mono text-[0.6rem] font-bold uppercase tracking-wider",
                       HEALTH_BAND_BADGE[score.band],
                     )}
                   >

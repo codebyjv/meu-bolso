@@ -61,7 +61,7 @@ export function LoginForm() {
         </Link>
       </p>
 
-      <div className="rounded-lg border border-dashed border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+      <div className="border-2 border-dashed border-ink/40 bg-paper p-3 font-mono text-[0.65rem] leading-relaxed text-ink/60">
         <p className="font-medium text-foreground">Conta de demonstração</p>
         <p>
           E-mail: <span className="font-mono">demo@meubolso.app</span>

@@ -121,7 +121,7 @@ export function TransferForm({
         </div>
       </div>
 
-      <p className="tabular rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+      <p className="tabular border-2 border-dashed border-ink/40 bg-paper p-3 text-xs text-ink/60">
         {deposit ? "Saldo disponível na conta: " : "Saldo na caixinha: "}
         <strong className="font-medium text-foreground">
           {formatBRL(availableCents)}

@@ -72,10 +72,15 @@ export default async function BudgetsPage({
           {DEMO_READ_ONLY_MESSAGE}
         </Alert>
       ) : null}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 border-b-2 border-ink pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Orçamento</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="ui-label text-ink/55">
+            Orçamento / {monthLabel(month)}
+          </p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+            Orçamento
+          </h1>
+          <p className="mt-1 text-sm text-ink/60">
             Limites por categoria em <span className="capitalize">{monthLabel(month)}</span>
           </p>
         </div>
@@ -147,7 +152,7 @@ export default async function BudgetsPage({
           </CardHeader>
           <CardContent>
             {budgets.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border py-12 text-center">
+              <div className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-ink/40 bg-paper-raised py-12 text-center">
                 <Target className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
                 <p className="text-sm font-medium">Sem limites neste mês</p>
                 <p className="max-w-sm text-sm text-muted-foreground">
@@ -163,7 +168,7 @@ export default async function BudgetsPage({
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           <span
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            className="h-2.5 w-2.5 shrink-0 border border-ink"
                             style={{ backgroundColor: budget.color }}
                             aria-hidden="true"
                           />

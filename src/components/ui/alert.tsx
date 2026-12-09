@@ -5,13 +5,10 @@ import { cn } from "@/lib/utils";
 export type AlertVariant = "info" | "success" | "warning" | "destructive";
 
 const variantClasses: Record<AlertVariant, string> = {
-  info: "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-100",
-  success:
-    "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100",
-  warning:
-    "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100",
-  destructive:
-    "border-destructive/30 bg-destructive/10 text-destructive dark:border-destructive/40 dark:bg-destructive/10",
+  info: "border-ink bg-paper-raised text-ink",
+  success: "border-stamp-green bg-stamp-green/10 text-stamp-green",
+  warning: "border-ink bg-accent/25 text-ink",
+  destructive: "border-stamp-red bg-stamp-red/10 text-stamp-red",
 };
 
 const icons: Record<AlertVariant, React.ComponentType<{ className?: string }>> = {
@@ -38,7 +35,7 @@ export function Alert({
     <div
       role="alert"
       className={cn(
-        "relative flex w-full gap-3 rounded-lg border p-4 text-sm",
+        "relative flex w-full gap-3 border-2 p-3 text-sm shadow-hard-sm",
         variantClasses[variant],
         className,
       )}
@@ -46,7 +43,11 @@ export function Alert({
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        {title ? <h5 className="mb-1 font-semibold leading-none tracking-tight">{title}</h5> : null}
+        {title ? (
+          <h5 className="mb-1 font-mono text-[0.65rem] font-bold uppercase tracking-[0.12em]">
+            {title}
+          </h5>
+        ) : null}
         {children ? <div className="text-sm leading-relaxed [&_p]:leading-relaxed">{children}</div> : null}
       </div>
     </div>

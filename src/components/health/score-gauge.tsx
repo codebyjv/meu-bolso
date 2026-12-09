@@ -2,35 +2,31 @@ import { HEALTH_BAND_LABEL, type HealthBand } from "@/lib/health";
 import { cn } from "@/lib/utils";
 
 export const HEALTH_BAND_STROKE: Record<HealthBand, string> = {
-  critical: "#dc2626",
-  warning: "#d97706",
-  healthy: "#059669",
-  excellent: "#0d9488",
+  critical: "#b3261e",
+  warning: "#e0a800",
+  healthy: "#1f6b4f",
+  excellent: "#1f4c8c",
 };
 
 export const HEALTH_BAND_TEXT: Record<HealthBand, string> = {
-  critical: "text-red-600 dark:text-red-400",
-  warning: "text-amber-600 dark:text-amber-400",
-  healthy: "text-emerald-600 dark:text-emerald-400",
-  excellent: "text-teal-600 dark:text-teal-400",
+  critical: "text-stamp-red",
+  warning: "text-[#8a6400]",
+  healthy: "text-stamp-green",
+  excellent: "text-stamp-blue",
 };
 
 export const HEALTH_BAND_BAR: Record<HealthBand, string> = {
-  critical: "bg-red-500",
-  warning: "bg-amber-500",
-  healthy: "bg-emerald-500",
-  excellent: "bg-teal-500",
+  critical: "bg-stamp-red",
+  warning: "bg-stamp-yellow",
+  healthy: "bg-stamp-green",
+  excellent: "bg-stamp-blue",
 };
 
 export const HEALTH_BAND_BADGE: Record<HealthBand, string> = {
-  critical:
-    "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300",
-  warning:
-    "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300",
-  healthy:
-    "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300",
-  excellent:
-    "border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-900/60 dark:bg-teal-950/40 dark:text-teal-300",
+  critical: "border-ink bg-paper-raised text-stamp-red",
+  warning: "border-ink bg-paper-raised text-[#8a6400]",
+  healthy: "border-ink bg-paper-raised text-stamp-green",
+  excellent: "border-ink bg-paper-raised text-stamp-blue",
 };
 
 interface ScoreGaugeProps {

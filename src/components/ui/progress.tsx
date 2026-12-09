@@ -7,9 +7,9 @@ export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const toneClasses: Record<NonNullable<ProgressProps["tone"]>, string> = {
-  default: "bg-primary",
-  warning: "bg-amber-500",
-  danger: "bg-destructive",
+  default: "bg-ink",
+  warning: "bg-accent",
+  danger: "bg-stamp-red",
 };
 
 export function Progress({
@@ -28,13 +28,13 @@ export function Progress({
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
       className={cn(
-        "relative h-2.5 w-full overflow-hidden rounded-full bg-muted",
+        "relative h-3 w-full overflow-hidden border-2 border-ink bg-paper-raised",
         className,
       )}
       {...props}
     >
       <div
-        className={cn("h-full rounded-full transition-all duration-300", toneClasses[tone])}
+        className={cn("h-full transition-all duration-300", toneClasses[tone])}
         style={{ width: `${clamped}%` }}
       />
     </div>

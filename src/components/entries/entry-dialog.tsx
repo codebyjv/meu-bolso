@@ -205,7 +205,7 @@ function EntryForm({
           </Select>
         </div>
       ) : (
-        <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+        <p className="border-2 border-dashed border-ink/40 bg-paper p-3 text-xs text-ink/60">
           Transferências não entram nas somas de receita/despesa do dashboard.
         </p>
       )}

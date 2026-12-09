@@ -17,6 +17,8 @@ O Meu Bolso foi construído para reduzir esse trabalho. Ele centraliza contas, c
 
 ## Screenshots
 
+A interface segue a identidade Papel-Moeda & Grid Suíço: superfície de papel, linhas de 2 px, sombras duras sem desfoque e números em JetBrains Mono para valores, datas e códigos.
+
 | Dashboard | Importação de extrato |
 | --- | --- |
 | ![Dashboard com saldo, gráficos e lançamentos recentes](docs/screenshots/dashboard.png) | ![Pré-visualização de um extrato OFX com categorias sugeridas](docs/screenshots/import.png) |
@@ -33,10 +35,20 @@ O Meu Bolso foi construído para reduzir esse trabalho. Ele centraliza contas, c
 | --- | --- |
 | ![Insights do mês com alertas e valores](docs/screenshots/insights.png) | ![Nota de saúde financeira com evolução e componentes](docs/screenshots/health.png) |
 
+| Login | Ajustes |
+| --- | --- |
+| ![Tela de login em papel-moeda com carimbo de demonstração](docs/screenshots/login.png) | ![Ajustes de contas, categorias e regras](docs/screenshots/settings.png) |
+
 <img src="docs/screenshots/dashboard-mobile.png" alt="Dashboard no celular" width="320" />
+
+| Comando rápido | Teclado mobile |
+| --- | --- |
+| ![Comando rápido aberto com a sintaxe de lançamento](docs/screenshots/command-bar.png) | ![Teclado numérico mecânico com carimbos de categoria](docs/screenshots/keypad-mobile.png) |
 
 ## Funcionalidades
 
+- **Comando rápido:** `Ctrl/Cmd + K` abre um terminal para lançar com uma linha, como `-42,50 almoço pix`. O sinal define entrada ou saída, a descrição vira o lançamento e a categoria é sugerida pelas regras existentes.
+- **Teclado mobile:** teclado numérico mecânico com seletores em formato de carimbo, sinal de entrada/saída e categorias filtradas pelo tipo do lançamento.
 - **Autenticação:** login e registro com sessão em cookie assinado. O cadastro recusa um e-mail já existente com uma mensagem clara, inclusive quando dois cadastros acontecem ao mesmo tempo.
 - **Recuperação de senha:** envio de link por e-mail com validade de 60 minutos e uso único.
 - **Exclusão de conta:** em Ajustes > Conta, com confirmação por senha e digitação de `EXCLUIR`. Apaga contas, lançamentos, categorias, regras e orçamentos em cascata.

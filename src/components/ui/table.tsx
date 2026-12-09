@@ -6,7 +6,7 @@ export const Table = React.forwardRef<
   HTMLTableElement,
   React.TableHTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto rounded-lg border border-border">
+  <div className="relative w-full overflow-auto border-2 border-ink bg-paper-raised hard-shadow-sm">
     <table
       ref={ref}
       className={cn("w-full caption-bottom text-sm", className)}
@@ -20,7 +20,11 @@ export const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("[&_tr]:border-b bg-muted/40", className)} {...props} />
+  <thead
+    ref={ref}
+    className={cn("[&_tr]:border-b-2 [&_tr]:border-ink bg-ink text-paper", className)}
+    {...props}
+  />
 ));
 TableHeader.displayName = "TableHeader";
 
@@ -43,7 +47,7 @@ export const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-border transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted",
+      "border-b border-dashed border-ink/35 transition-colors hover:bg-accent/15 data-[state=selected]:bg-accent/25",
       className,
     )}
     {...props}
@@ -58,7 +62,7 @@ export const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-11 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      "h-10 px-3 text-left align-middle font-mono text-[0.58rem] font-bold uppercase tracking-[0.12em] [&:has([role=checkbox])]:pr-0",
       className,
     )}
     {...props}
@@ -72,7 +76,7 @@ export const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("px-3 py-2.5 align-middle [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ));
@@ -84,7 +88,7 @@ export const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-4 text-sm text-muted-foreground", className)}
+    className={cn("mt-4 font-mono text-xs text-muted-foreground", className)}
     {...props}
   />
 ));
@@ -109,11 +113,11 @@ export function TableEmpty({
     <TableRow className="hover:bg-transparent">
       <TableCell colSpan={colSpan} className="h-48">
         <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
-          <div className="rounded-full bg-muted p-3 text-muted-foreground">
+          <div className="border-2 border-ink bg-paper-raised p-3 text-ink shadow-hard-sm">
             {icon ?? <Inbox className="h-5 w-5" aria-hidden="true" />}
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-medium text-foreground">{title}</p>
+            <p className="text-sm font-bold text-foreground">{title}</p>
             {description ? (
               <p className="text-sm text-muted-foreground">{description}</p>
             ) : null}

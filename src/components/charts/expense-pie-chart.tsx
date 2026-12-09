@@ -14,7 +14,7 @@ import type { CategoryTotal } from "@/types";
 export function ExpensePieChart({ data }: { data: CategoryTotal[] }) {
   if (data.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
+      <div className="flex h-64 items-center justify-center border-2 border-dashed border-ink/40 bg-paper-raised font-mono text-xs uppercase tracking-wider text-ink/50">
         Nenhuma despesa registrada neste mês.
       </div>
     );
@@ -37,7 +37,8 @@ export function ExpensePieChart({ data }: { data: CategoryTotal[] }) {
             innerRadius={60}
             outerRadius={92}
             paddingAngle={2}
-            stroke="none"
+            stroke="#121212"
+            strokeWidth={2}
           >
             {chartData.map((entry) => (
               <Cell key={entry.name} fill={entry.color} />
@@ -46,11 +47,12 @@ export function ExpensePieChart({ data }: { data: CategoryTotal[] }) {
           <Tooltip
             formatter={(value) => formatBRL(Number(value))}
             contentStyle={{
-              borderRadius: 8,
-              border: "1px solid hsl(var(--border))",
-              background: "hsl(var(--card))",
-              color: "hsl(var(--card-foreground))",
+              borderRadius: 0,
+              border: "2px solid #121212",
+              background: "#fbf9f4",
+              color: "#121212",
               fontSize: 12,
+              boxShadow: "3px 3px 0 #121212",
             }}
           />
         </PieChart>

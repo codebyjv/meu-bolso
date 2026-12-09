@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 export type BadgeVariant = "default" | "secondary" | "success" | "destructive" | "outline";
 
 const variantClasses: Record<BadgeVariant, string> = {
-  default: "border-transparent bg-primary text-primary-foreground",
-  secondary: "border-transparent bg-muted text-foreground",
-  success: "border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300",
-  destructive: "border-transparent bg-destructive/15 text-destructive",
-  outline: "text-foreground border-border bg-transparent",
+  default: "border-ink bg-ink text-paper",
+  secondary: "border-ink/40 bg-paper-raised text-ink",
+  success: "border-stamp-green bg-stamp-green/10 text-stamp-green",
+  destructive: "border-stamp-red bg-stamp-red/10 text-stamp-red",
+  outline: "border-ink/60 bg-transparent text-ink",
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -19,7 +19,7 @@ export function Badge({ className, variant = "default", ...props }: BadgeProps) 
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors",
+        "inline-flex items-center border-2 px-1.5 py-0.5 font-mono text-[0.55rem] font-bold uppercase tracking-[0.1em] transition-colors",
         variantClasses[variant],
         className,
       )}
