@@ -87,7 +87,7 @@ export default async function BudgetsPage({
         <MonthSwitcher month={month} basePath="/budgets" />
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">Total orçado</p>
@@ -115,7 +115,7 @@ export default async function BudgetsPage({
         </Card>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
           <CardHeader>
             <div className="flex items-center gap-2">

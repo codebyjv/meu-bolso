@@ -130,7 +130,7 @@ export default async function RecurringPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {ruleViews.map((rule) => (
             <RuleCard
               key={rule.id}

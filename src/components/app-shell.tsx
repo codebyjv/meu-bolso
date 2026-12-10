@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -7,6 +8,7 @@ import {
   HeartPulse,
   LayoutDashboard,
   LogOut,
+  Menu,
   PiggyBank,
   Plus,
   Receipt,
@@ -15,6 +17,7 @@ import {
   Sparkles,
   Target,
   Upload,
+  X,
 } from "lucide-react";
 
 import { Logo, LogoMark } from "@/components/logo";
@@ -23,7 +26,10 @@ import {
   OPEN_KEYPAD_EVENT,
   type MobileCategory,
 } from "@/components/mobile-keypad";
-import { QuickCommandBar } from "@/components/quick-command-bar";
+import {
+  OPEN_QUICK_ENTRY_EVENT,
+  QuickCommandBar,
+} from "@/components/quick-command-bar";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/server/actions/auth";
@@ -41,18 +47,16 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Ajustes", icon: Settings, code: "09" },
 ];
 
-const MOBILE_ITEMS = [
-  { href: "/dashboard", label: "Painel", icon: LayoutDashboard },
-  { href: "/entries", label: "Extrato", icon: Receipt },
-  { href: "/finances", label: "Caixinhas", icon: PiggyBank },
-];
-
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function openKeypad() {
   window.dispatchEvent(new Event(OPEN_KEYPAD_EVENT));
+}
+
+function openQuickEntry() {
+  window.dispatchEvent(new Event(OPEN_QUICK_ENTRY_EVENT));
 }
 
 export function AppShell({
@@ -65,6 +69,35 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    if (!menuOpen) return;
+    const original = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = original;
+    };
+  }, [menuOpen]);
+
+  React.useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const dockItems = [
+    { href: "/dashboard", label: "Painel", icon: LayoutDashboard },
+    { href: "/entries", label: "Extrato", icon: Receipt },
+    { href: "/finances", label: "Caixinhas", icon: PiggyBank },
+  ];
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -76,7 +109,7 @@ export function AppShell({
         </div>
 
         <div className="border-b-2 border-ink px-5 py-2">
-          <p className="font-mono text-[0.55rem] uppercase tracking-[0.24em] text-ink/50">
+          <p className="font-mono text-[0.625rem] uppercase tracking-[0.24em] text-ink/50">
             Sessão ativa / Pt-BR
           </p>
         </div>
@@ -102,7 +135,7 @@ export function AppShell({
               >
                 <span
                   className={cn(
-                    "font-mono text-[0.6rem] tracking-wider",
+                    "font-mono text-[0.625rem] tracking-wider",
                     active ? "text-paper/60" : "text-ink/35",
                   )}
                 >
@@ -126,11 +159,11 @@ export function AppShell({
 
         <div className="border-t-2 border-ink p-3">
           <div className="mb-3 border-2 border-ink bg-paper-raised p-2.5">
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.2em] text-ink/50">
+            <p className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-ink/50">
               Operador
             </p>
             <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate font-mono text-[0.6rem] text-ink/55">
+            <p className="truncate font-mono text-[0.625rem] text-ink/55">
               {user.email}
             </p>
           </div>
@@ -149,9 +182,13 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-72">
-        <header className="sticky top-0 z-20 border-b-2 border-ink bg-paper/95 lg:bg-paper">
-          <div className="mx-auto flex w-full max-w-[1400px] items-center gap-3 px-3 py-2.5 sm:px-5">
-            <Link href="/dashboard" className="flex shrink-0 items-center gap-2 lg:hidden">
+        <header className="sticky top-0 z-30 border-b-2 border-ink bg-paper/95 lg:bg-paper">
+          <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center gap-3 px-3 sm:px-5">
+            <Link
+              href="/dashboard"
+              className="flex min-h-11 shrink-0 items-center gap-2 lg:hidden"
+              aria-label="Meu Bolso, ir para o painel"
+            >
               <LogoMark className="h-7 w-10" />
               <span className="font-display text-sm font-bold uppercase tracking-wider">
                 Meu Bolso
@@ -162,57 +199,19 @@ export function AppShell({
               <QuickCommandBar />
             </div>
 
-            <div className="ml-auto flex items-center gap-2">
-              <button
-                type="button"
-                onClick={openKeypad}
-                className="hidden h-8 items-center gap-1.5 border-2 border-ink bg-accent px-2.5 font-mono text-[0.6rem] font-bold uppercase tracking-wider text-ink hard-shadow-sm sm:flex lg:hidden"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Lançar
-              </button>
-              <form action={logoutAction} className="lg:hidden">
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Sair"
-                  className="h-8 w-8 border-2 border-ink"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              </form>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Abrir menu"
+              aria-expanded={menuOpen}
+              className="ml-auto flex h-10 w-10 items-center justify-center border-2 border-ink bg-paper-raised text-ink hard-shadow-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none lg:hidden"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
-
-          <nav
-            className="flex gap-1 overflow-x-auto border-t border-ink/20 px-2 pb-2 lg:hidden"
-            aria-label="Navegação principal"
-          >
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(pathname, item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex shrink-0 items-center gap-1.5 border-2 px-2.5 py-1.5 font-mono text-[0.6rem] font-bold uppercase tracking-wide",
-                    active
-                      ? "border-ink bg-ink text-paper"
-                      : "border-transparent text-ink/65",
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] px-3 pb-24 pt-5 sm:px-5 lg:pb-12 lg:pt-7">
+        <main className="mx-auto w-full max-w-[1400px] px-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-5 lg:pb-12 lg:pt-7">
           <div className="mb-4 lg:hidden">
             <QuickCommandBar />
           </div>
@@ -221,10 +220,10 @@ export function AppShell({
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t-2 border-ink bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden"
-        aria-label="Ações rápidas"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t-2 border-ink bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden"
+        aria-label="Navegação rápida"
       >
-        {MOBILE_ITEMS.slice(0, 2).map((item) => {
+        {dockItems.slice(0, 2).map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
           return (
@@ -233,8 +232,8 @@ export function AppShell({
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center gap-1 py-2.5 font-mono text-[0.55rem] font-bold uppercase tracking-wider",
-                active ? "bg-ink text-paper" : "text-ink/65",
+                "flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 font-mono text-[0.625rem] font-bold uppercase tracking-wider",
+                active ? "bg-ink text-paper" : "text-ink/70",
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -245,12 +244,12 @@ export function AppShell({
         <button
           type="button"
           onClick={openKeypad}
-          className="flex flex-col items-center gap-1 border-x-2 border-ink bg-accent py-2.5 font-mono text-[0.55rem] font-bold uppercase tracking-wider text-ink"
+          className="flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 border-x-2 border-ink bg-accent font-mono text-[0.625rem] font-bold uppercase tracking-wider text-ink"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Lançar
         </button>
-        {MOBILE_ITEMS.slice(2).map((item) => {
+        {dockItems.slice(2).map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
           return (
@@ -259,8 +258,8 @@ export function AppShell({
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center gap-1 py-2.5 font-mono text-[0.55rem] font-bold uppercase tracking-wider",
-                active ? "bg-ink text-paper" : "text-ink/65",
+                "flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 font-mono text-[0.625rem] font-bold uppercase tracking-wider",
+                active ? "bg-ink text-paper" : "text-ink/70",
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -268,7 +267,131 @@ export function AppShell({
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-expanded={menuOpen}
+          aria-controls="menu-mobile"
+          className={cn(
+            "flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 font-mono text-[0.625rem] font-bold uppercase tracking-wider",
+            menuOpen ? "bg-ink text-paper" : "text-ink/70",
+          )}
+        >
+          <Menu className="h-4 w-4" aria-hidden="true" />
+          Menu
+        </button>
       </nav>
+
+      {menuOpen ? (
+        <div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden">
+          <button
+            type="button"
+            aria-label="Fechar menu"
+            className="absolute inset-0 bg-ink/40"
+            onClick={() => setMenuOpen(false)}
+          />
+          <section
+            id="menu-mobile"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu principal"
+            className="relative z-10 max-h-[88vh] overflow-y-auto border-t-2 border-ink bg-paper pb-[calc(1rem+env(safe-area-inset-bottom))] hard-shadow-lg"
+          >
+            <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-4 py-2 text-paper">
+              <span className="font-mono text-[0.625rem] font-bold tracking-[0.22em]">
+                ÍNDICE // MENU
+              </span>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Fechar menu"
+                className="flex h-9 w-9 items-center justify-center border-2 border-paper/40 text-paper"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="space-y-4 px-4 pt-4">
+              <div className="border-2 border-ink bg-paper-raised p-3">
+                <p className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-ink/50">
+                  Operador
+                </p>
+                <p className="truncate text-sm font-semibold">{user.name}</p>
+                <p className="truncate font-mono text-[0.65rem] text-ink/55">
+                  {user.email}
+                </p>
+              </div>
+
+              <nav className="grid grid-cols-2 gap-2" aria-label="Todas as seções">
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(pathname, item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMenuOpen(false)}
+                      className={cn(
+                        "flex min-h-[3.5rem] items-center gap-2 border-2 px-2.5 py-2 text-sm font-semibold",
+                        active
+                          ? "border-ink bg-ink text-paper"
+                          : "border-ink/20 bg-paper-raised text-ink",
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      <span
+                        className={cn(
+                          "font-mono text-[0.625rem]",
+                          active ? "text-paper/50" : "text-ink/35",
+                        )}
+                      >
+                        {item.code}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openQuickEntry();
+                  }}
+                  className="flex min-h-[3rem] items-center justify-center gap-2 border-2 border-ink bg-paper-raised px-3 font-mono text-[0.65rem] font-bold uppercase tracking-wider"
+                >
+                  Comando rápido
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openKeypad();
+                  }}
+                  className="flex min-h-[3rem] items-center justify-center gap-2 border-2 border-ink bg-accent px-3 font-mono text-[0.65rem] font-bold uppercase tracking-wider text-ink"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Lançar
+                </button>
+              </div>
+
+              <form action={logoutAction}>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  className="w-full justify-center border-2 border-ink font-mono text-[0.65rem] uppercase tracking-wider text-ink"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  Sair da conta
+                </Button>
+              </form>
+            </div>
+          </section>
+        </div>
+      ) : null}
 
       <MobileKeypad categories={categories} />
     </div>

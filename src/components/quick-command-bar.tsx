@@ -88,7 +88,7 @@ export function QuickCommandBar() {
           lançar <span className="text-ink">-42,50 almoço pix</span>
           <span className="command-caret" aria-hidden="true" />
         </span>
-        <kbd className="hidden shrink-0 border-2 border-ink px-1.5 py-0.5 font-mono text-[0.6rem] font-bold tracking-wider sm:inline">
+        <kbd className="hidden shrink-0 border-2 border-ink px-1.5 py-0.5 font-mono text-[0.625rem] font-bold tracking-wider sm:inline">
           CTRL K
         </kbd>
       </button>
@@ -103,10 +103,10 @@ export function QuickCommandBar() {
         <form onSubmit={submit} className="space-y-4">
           <div className="border-2 border-ink bg-paper">
             <div className="flex items-center gap-2 border-b-2 border-ink bg-ink px-3 py-1.5 text-paper">
-              <span className="font-mono text-[0.6rem] font-bold tracking-[0.2em]">
+              <span className="font-mono text-[0.625rem] font-bold tracking-[0.2em]">
                 MEUBOLSO://LANÇAR
               </span>
-              <span className="ml-auto font-mono text-[0.6rem] opacity-70">
+              <span className="ml-auto font-mono text-[0.625rem] opacity-70">
                 {pending ? "PROCESSANDO" : "PRONTO"}
               </span>
             </div>
@@ -157,7 +157,7 @@ export function QuickCommandBar() {
               <div className="border-2 border-ink bg-paper-raised p-3 shadow-hard-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-mono text-[0.6rem] uppercase tracking-[0.2em] text-stamp-green">
+                    <p className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-stamp-green">
                       [PAGO // OK]
                     </p>
                     <p className="mt-1 truncate text-sm font-semibold">

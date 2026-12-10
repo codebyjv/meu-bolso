@@ -153,21 +153,21 @@ export default async function DashboardPage({
         </Card>
       ) : null}
 
-      <section className="grid gap-5 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-7">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="min-w-0 space-y-5 lg:col-span-7">
           <div className="relative border-2 border-ink bg-paper-raised p-5 shadow-hard">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="ui-label text-ink/55">Saldo livre</p>
                 <p
                   className={cn(
-                    "tabular mt-2 text-[2.1rem] font-bold leading-none tracking-tight sm:text-5xl",
+                    "tabular mt-2 text-[clamp(1.7rem,8vw,2.1rem)] font-bold leading-none tracking-tight sm:text-5xl",
                     freeCents < 0 ? "text-stamp-red" : "text-ink",
                   )}
                 >
                   {formatBRL(freeCents)}
                 </p>
-                <p className="mt-2 font-mono text-[0.62rem] text-ink/55">
+                <p className="mt-2 break-words font-mono text-[0.65rem] text-ink/55">
                   Saldo total {formatBRL(data.balanceCents)} · reserva{" "}
                   {formatBRL(reserveCents)}
                 </p>
@@ -176,7 +176,7 @@ export default async function DashboardPage({
                 <Badge variant="success" className="stamp-tilt-right">
                   [DISPONÍVEL]
                 </Badge>
-                <span className="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-ink/40">
+                <span className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-ink/40">
                   ref. {month}
                 </span>
               </div>
@@ -185,7 +185,7 @@ export default async function DashboardPage({
             <div className="mt-5">
               <div className="flex items-center justify-between">
                 <p className="ui-label text-ink/55">Divisão do dinheiro</p>
-                <p className="font-mono text-[0.6rem] text-ink/45">
+                <p className="font-mono text-[0.625rem] text-ink/45">
                   {barTotal > 0 ? formatBRL(barTotal) : "sem base"}
                 </p>
               </div>
@@ -212,16 +212,16 @@ export default async function DashboardPage({
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {segments.map((segment) => (
-                  <div key={segment.key}>
-                    <p className="flex items-center gap-1.5 font-mono text-[0.55rem] uppercase tracking-wider text-ink/55">
+                  <div key={segment.key} className="min-w-0">
+                    <p className="flex items-center gap-1.5 font-mono text-[0.625rem] uppercase tracking-wider text-ink/55">
                       <span
-                        className="inline-block h-2 w-2 border border-ink"
+                        className="inline-block h-2 w-2 shrink-0 border border-ink"
                         style={{ backgroundColor: SPENDING_GROUPS[segment.key].color }}
                         aria-hidden="true"
                       />
                       {SPENDING_GROUPS[segment.key].label}
                     </p>
-                    <p className="tabular mt-0.5 text-xs font-bold">
+                    <p className="tabular mt-0.5 break-words text-[0.7rem] font-bold leading-tight sm:text-xs">
                       {formatBRL(segment.value)}
                     </p>
                   </div>
@@ -230,7 +230,7 @@ export default async function DashboardPage({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="border-2 border-ink bg-paper-raised p-3 shadow-hard-sm">
               <p className="flex items-center gap-1.5 ui-label text-ink/55">
                 <TrendingUp className="h-3 w-3" aria-hidden="true" />
@@ -239,7 +239,7 @@ export default async function DashboardPage({
               <p className="tabular mt-2 text-lg font-bold text-stamp-green">
                 {formatBRL(data.incomeCents)}
               </p>
-              <p className="mt-1 font-mono text-[0.55rem] text-ink/50">
+              <p className="mt-1 font-mono text-[0.625rem] text-ink/50">
                 <Delta value={incomeDelta} />
               </p>
             </div>
@@ -251,11 +251,11 @@ export default async function DashboardPage({
               <p className="tabular mt-2 text-lg font-bold text-stamp-red">
                 {formatBRL(data.expenseCents)}
               </p>
-              <p className="mt-1 font-mono text-[0.55rem] text-ink/50">
+              <p className="mt-1 font-mono text-[0.625rem] text-ink/50">
                 <Delta value={expenseDelta} invert />
               </p>
             </div>
-            <div className="border-2 border-ink bg-ink p-3 text-paper shadow-hard-accent">
+            <div className="col-span-2 border-2 border-ink bg-ink p-3 text-paper shadow-hard-accent sm:col-span-1">
               <p className="flex items-center gap-1.5 ui-label text-paper/60">
                 <PiggyBank className="h-3 w-3" aria-hidden="true" />
                 Resultado
@@ -268,7 +268,7 @@ export default async function DashboardPage({
               >
                 {formatBRL(resultCents)}
               </p>
-              <p className="mt-1 font-mono text-[0.55rem] text-paper/50">
+              <p className="mt-1 font-mono text-[0.625rem] text-paper/50">
                 {resultCents >= 0 ? "sobrou no mês" : "gastou mais do que recebeu"}
               </p>
             </div>
@@ -276,7 +276,7 @@ export default async function DashboardPage({
 
           <section className="space-y-3" aria-labelledby="dashboard-insights">
             <div className="flex items-end justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <h2
                   id="dashboard-insights"
                   className="flex items-center gap-2 text-lg font-bold tracking-tight"
@@ -284,14 +284,14 @@ export default async function DashboardPage({
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                   Insights
                 </h2>
-                <p className="font-mono text-[0.6rem] uppercase tracking-wider text-ink/50">
+                <p className="font-mono text-[0.625rem] uppercase tracking-wider text-ink/50">
                   O que chama atenção em {monthLabel(month)}
                 </p>
               </div>
               <Link
                 href={`/insights?mes=${month}`}
                 aria-label="Ver todos os insights"
-                className={buttonVariants("outline", "sm")}
+                className={cn(buttonVariants("outline", "sm"), "shrink-0")}
               >
                 Ver todos
               </Link>
@@ -307,7 +307,7 @@ export default async function DashboardPage({
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {insights.slice(0, 2).map((insight) => (
                   <InsightCard key={insight.id} insight={insight} />
                 ))}
@@ -316,25 +316,25 @@ export default async function DashboardPage({
           </section>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <div className="receipt">
             <div className="receipt-teeth" aria-hidden="true" />
             <div className="px-4 pb-4 pt-3">
               <div className="text-center">
-                <p className="font-mono text-[0.55rem] uppercase tracking-[0.3em] text-ink/50">
+                <p className="font-mono text-[0.625rem] uppercase tracking-[0.3em] text-ink/50">
                   Meu Bolso / Caixa
                 </p>
                 <p className="mt-1 text-sm font-bold uppercase tracking-[0.12em]">
                   Extrato de {monthLabel(month)}
                 </p>
-                <p className="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-ink/45">
+                <p className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-ink/45">
                   emitido {formatDateBR(new Date())}
                 </p>
               </div>
 
               <div className="my-3 dashed-rule" />
 
-              <div className="flex items-center justify-between font-mono text-[0.55rem] uppercase tracking-[0.18em] text-ink/50">
+              <div className="flex items-center justify-between font-mono text-[0.625rem] uppercase tracking-[0.18em] text-ink/50">
                 <span>Operações recentes</span>
                 <span>{data.recent.length} reg.</span>
               </div>
@@ -343,7 +343,7 @@ export default async function DashboardPage({
                 {data.recent.slice(0, 7).map((entry) => (
                   <li key={entry.id} className="ledger-row py-2">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-mono text-[0.6rem] text-ink/50">
+                      <span className="font-mono text-[0.625rem] text-ink/50">
                         {formatShortDateBR(entry.date)}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-xs font-semibold">
@@ -370,14 +370,14 @@ export default async function DashboardPage({
                       >
                         [{entry.category?.name ?? "SEM CATEGORIA"}]
                       </span>
-                      <span className="font-mono text-[0.5rem] uppercase tracking-[0.15em] text-ink/35">
+                      <span className="font-mono text-[0.625rem] uppercase tracking-[0.15em] text-ink/35">
                         {entry.account?.name ?? ""}
                       </span>
                     </div>
                   </li>
                 ))}
                 {data.recent.length === 0 ? (
-                  <li className="py-6 text-center font-mono text-[0.6rem] uppercase tracking-wider text-ink/45">
+                  <li className="py-6 text-center font-mono text-[0.625rem] uppercase tracking-wider text-ink/45">
                     Nenhuma operação carimbada
                   </li>
                 ) : null}
@@ -387,10 +387,10 @@ export default async function DashboardPage({
 
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="font-mono text-[0.55rem] uppercase tracking-[0.2em] text-ink/50">
+                  <p className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-ink/50">
                     Resultado
                   </p>
-                  <p className="font-mono text-[0.55rem] uppercase tracking-[0.15em] text-ink/40">
+                  <p className="font-mono text-[0.625rem] uppercase tracking-[0.15em] text-ink/40">
                     entradas - saídas
                   </p>
                 </div>
@@ -410,7 +410,7 @@ export default async function DashboardPage({
               </div>
 
               <div className="barcode mt-4" aria-hidden="true" />
-              <p className="mt-1 text-center font-mono text-[0.5rem] tracking-[0.25em] text-ink/45">
+              <p className="mt-1 text-center font-mono text-[0.625rem] tracking-[0.2em] text-ink/45">
                 MB {month.replace("-", "")} / {String(data.recent.length).padStart(4, "0")}
               </p>
 
@@ -426,7 +426,7 @@ export default async function DashboardPage({
         </div>
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-5">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader>
             <CardTitle>Receitas x despesas</CardTitle>
@@ -485,7 +485,7 @@ export default async function DashboardPage({
               Gerenciar
             </Link>
           </CardHeader>
-          <CardContent className="grid gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <CardContent className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
             {budgets.slice(0, 3).map((budget) => (
               <div key={budget.categoryId} className="space-y-2">
                 <div className="flex items-center justify-between gap-2 text-sm">
@@ -504,7 +504,7 @@ export default async function DashboardPage({
                   tone={budgetTone(budget.percentage)}
                   aria-label={`Orçamento de ${budget.categoryName}`}
                 />
-                <p className="tabular font-mono text-[0.6rem] text-ink/55">
+                <p className="tabular font-mono text-[0.625rem] text-ink/55">
                   {formatBRL(budget.spentCents)} de {formatBRL(budget.limitCents)}
                 </p>
               </div>

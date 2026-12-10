@@ -179,7 +179,7 @@ export default async function SettingsPage({
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {[
             { title: "Despesas", items: expenseCategories },
             { title: "Receitas", items: incomeCategories },
@@ -261,7 +261,7 @@ export default async function SettingsPage({
                     className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <code className="truncate rounded bg-muted px-1.5 py-0.5 text-xs">
+                      <code className="truncate border border-ink/20 bg-muted px-1.5 py-0.5 text-xs">
                         {rule.pattern}
                       </code>
                       <span className="text-muted-foreground" aria-hidden="true">

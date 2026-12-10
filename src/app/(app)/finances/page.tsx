@@ -64,7 +64,7 @@ export default async function FinancesPage() {
         </Link>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard
           title="Total guardado"
           valueCents={data.totalSavedCents}
@@ -84,8 +84,8 @@ export default async function FinancesPage() {
         />
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card className="min-w-0 lg:col-span-1">
           <CardHeader>
             <div className="flex items-center gap-2">
               <PiggyBank className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -101,7 +101,7 @@ export default async function FinancesPage() {
           </CardContent>
         </Card>
 
-        <div className="space-y-4 lg:col-span-2">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">Suas caixinhas</h2>
             <span className="text-sm text-muted-foreground">
@@ -123,7 +123,7 @@ export default async function FinancesPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               {data.pots.map((pot) => (
                 <PotCard key={pot.id} pot={pot} sources={data.sources} />
               ))}

@@ -81,7 +81,7 @@ export default async function InsightsPage({
             {visible.length} insight{visible.length === 1 ? "" : "s"} do mês,{" "}
             {visible.length === 1 ? "ordenado" : "ordenados"} por impacto.
           </p>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {visible.map((insight) => (
               <InsightCard key={insight.id} insight={insight} />
             ))}

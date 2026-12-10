@@ -111,7 +111,7 @@ export default async function EntriesPage({
 
       <Card>
         <CardContent className="pt-5">
-          <form method="get" className="grid gap-3 md:grid-cols-6">
+          <form method="get" className="grid grid-cols-1 gap-3 md:grid-cols-6">
             <div className="space-y-1 md:col-span-2">
               <Label htmlFor="filtro-q">Buscar</Label>
               <Input
@@ -193,7 +193,7 @@ export default async function EntriesPage({
         </CardContent>
       </Card>
 
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <div className="border-2 border-ink bg-paper-raised p-2.5 shadow-hard-sm">
           <p className="ui-label text-ink/50">Entradas</p>
           <p className="tabular mt-1 text-sm font-bold text-stamp-green">
@@ -218,20 +218,20 @@ export default async function EntriesPage({
         <div className="receipt-teeth" aria-hidden="true" />
         <div className="px-4 pb-4 pt-4 sm:px-6">
           <div className="text-center">
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.32em] text-ink/50">
+            <p className="font-mono text-[0.625rem] uppercase tracking-[0.32em] text-ink/50">
               Meu Bolso / Extrato
             </p>
             <h2 className="mt-1 text-lg font-bold uppercase tracking-[0.14em]">
               Comprovante de lançamentos
             </h2>
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-ink/45">
+            <p className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-ink/45">
               {entries.length} registro{entries.length === 1 ? "" : "s"} / somente leitura
             </p>
           </div>
 
           <div className="my-4 dashed-rule" />
 
-          <div className="mb-2 flex items-center justify-between font-mono text-[0.55rem] uppercase tracking-[0.18em] text-ink/45">
+          <div className="mb-2 flex items-center justify-between font-mono text-[0.625rem] uppercase tracking-[0.18em] text-ink/45">
             <span>Data / descrição</span>
             <span>Valor</span>
           </div>
@@ -252,7 +252,7 @@ export default async function EntriesPage({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[0.62rem] text-ink/50">
+                        <span className="font-mono text-[0.65rem] text-ink/50">
                           {formatDateBR(entry.date)}
                         </span>
                         <p className="min-w-0 truncate text-sm font-semibold">
@@ -285,7 +285,7 @@ export default async function EntriesPage({
                         >
                           [{ENTRY_KIND_LABEL[entry.kind]}]
                         </span>
-                        <span className="font-mono text-[0.55rem] uppercase tracking-wider text-ink/40">
+                        <span className="font-mono text-[0.625rem] uppercase tracking-wider text-ink/40">
                           {entry.kind === "TRANSFER" && entry.transferAccount
                             ? transferLabel(
                                 entry.account.name,
@@ -332,7 +332,7 @@ export default async function EntriesPage({
                             size="icon"
                             variant="ghost"
                             aria-label={`Excluir ${entry.description}`}
-                            className="h-8 w-8 text-ink/45 hover:text-stamp-red"
+                            className="h-11 w-11 text-ink/45 hover:text-stamp-red sm:h-8 sm:w-8"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </ConfirmSubmitButton>
@@ -349,13 +349,13 @@ export default async function EntriesPage({
 
           <div className="flex items-center justify-between">
             <span className="stamp stamp-green stamp-tilt">[PAGO // OK]</span>
-            <span className="font-mono text-[0.6rem] uppercase tracking-[0.15em] text-ink/50">
+            <span className="font-mono text-[0.625rem] uppercase tracking-[0.15em] text-ink/50">
               {entries.length} itens
             </span>
           </div>
 
           <div className="barcode mt-4" aria-hidden="true" />
-          <p className="mt-1 text-center font-mono text-[0.5rem] tracking-[0.25em] text-ink/45">
+          <p className="mt-1 text-center font-mono text-[0.625rem] tracking-[0.2em] text-ink/45">
             MB-EXTRATO / {String(entries.length).padStart(4, "0")}
           </p>
         </div>
@@ -363,7 +363,7 @@ export default async function EntriesPage({
       </section>
 
       {entries.length >= 300 ? (
-        <p className="text-center font-mono text-[0.6rem] uppercase tracking-wider text-ink/45">
+        <p className="text-center font-mono text-[0.625rem] uppercase tracking-wider text-ink/45">
           Exibindo no máximo 300 lançamentos. Refine os filtros para ver outros períodos.
         </p>
       ) : null}

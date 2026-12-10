@@ -64,7 +64,7 @@ export function AuthShell({
           </div>
         </div>
 
-        <p className="relative font-mono text-[0.6rem] uppercase tracking-[0.18em] text-paper/40">
+        <p className="relative font-mono text-[0.625rem] uppercase tracking-[0.18em] text-paper/40">
           Projeto pessoal de João Vitor Arão Santos / 2026
         </p>
       </aside>
@@ -75,7 +75,7 @@ export function AuthShell({
             <Link href="/" className="lg:hidden">
               <Logo />
             </Link>
-            <span className="ml-auto border-2 border-ink px-2 py-1 font-mono text-[0.55rem] font-bold uppercase tracking-[0.18em]">
+            <span className="ml-auto border-2 border-ink px-2 py-1 font-mono text-[0.625rem] font-bold uppercase tracking-[0.18em]">
               Acesso restrito
             </span>
           </div>

@@ -45,6 +45,15 @@ export function MobileKeypad({ categories }: { categories: MobileCategory[] }) {
     return () => window.removeEventListener(OPEN_KEYPAD_EVENT, handler);
   }, []);
 
+  React.useEffect(() => {
+    if (!open) return;
+    const original = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = original;
+    };
+  }, [open]);
+
   const visibleCategories = categories.filter(
     (category) => category.kind === (negative ? "EXPENSE" : "INCOME"),
   );
@@ -119,7 +128,7 @@ export function MobileKeypad({ categories }: { categories: MobileCategory[] }) {
         className="relative z-10 max-h-[92vh] overflow-y-auto border-t-2 border-ink bg-paper pb-[calc(1rem+env(safe-area-inset-bottom))] hard-shadow-lg"
       >
         <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-4 py-2 text-paper">
-          <span className="font-mono text-[0.6rem] font-bold tracking-[0.22em]">
+          <span className="font-mono text-[0.625rem] font-bold tracking-[0.22em]">
             CAIXA // LANÇAR
           </span>
           <button
@@ -134,7 +143,7 @@ export function MobileKeypad({ categories }: { categories: MobileCategory[] }) {
 
         <div className="space-y-4 px-4 pt-4">
           <div className="border-2 border-ink bg-paper-raised p-3 hard-shadow-sm">
-            <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-ink/55">
+            <p className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-ink/55">
               Valor
             </p>
             <p
@@ -237,7 +246,7 @@ export function MobileKeypad({ categories }: { categories: MobileCategory[] }) {
               {feedback.text}
             </p>
           ) : (
-            <p className="text-center font-mono text-[0.6rem] text-ink/45">
+            <p className="text-center font-mono text-[0.625rem] text-ink/45">
               {valueCents > 0 ? `Total ${formatBRL(valueCents)}` : "Toque nos números"}
             </p>
           )}

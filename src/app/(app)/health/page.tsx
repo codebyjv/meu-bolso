@@ -112,7 +112,7 @@ function HistoryChart({
 
 function BandLegend({ currentBand }: { currentBand: HealthBand | null }) {
   return (
-    <ul className="grid gap-2 sm:grid-cols-2" aria-label="Faixas da nota">
+    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label="Faixas da nota">
       {HEALTH_BAND_ORDER.map((band) => {
         const isCurrent = band === currentBand;
         return (
@@ -195,7 +195,7 @@ export default async function HealthPage({
         </Alert>
       ) : null}
 
-      <section className="grid gap-4 lg:grid-cols-5">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Nota do mês</CardTitle>
@@ -218,7 +218,7 @@ export default async function HealthPage({
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <span
                     className={cn(
-                      "inline-flex items-center border-2 px-2 py-0.5 font-mono text-[0.6rem] font-bold uppercase tracking-wider",
+                      "inline-flex items-center border-2 px-2 py-0.5 font-mono text-[0.625rem] font-bold uppercase tracking-wider",
                       HEALTH_BAND_BADGE[score.band],
                     )}
                   >

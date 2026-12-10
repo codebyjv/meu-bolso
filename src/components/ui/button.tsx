@@ -18,9 +18,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-8 px-2.5 text-[0.6rem]",
-  md: "h-10 px-3.5 text-[0.65rem]",
-  icon: "h-9 w-9",
+  sm: "h-11 px-3 text-[0.65rem] sm:h-8 sm:px-2.5 sm:text-[0.625rem]",
+  md: "h-11 px-3.5 text-[0.68rem] sm:h-10 sm:text-[0.65rem]",
+  icon: "h-11 w-11 sm:h-9 sm:w-9",
 };
 
 export function buttonVariants(

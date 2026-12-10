@@ -33,7 +33,7 @@ export function StatCard({
         {formatBRL(valueCents)}
       </p>
       {hint ? (
-        <p className="mt-2 font-mono text-[0.62rem] leading-relaxed text-ink/55">{hint}</p>
+        <p className="mt-2 font-mono text-[0.65rem] leading-relaxed text-ink/55">{hint}</p>
       ) : null}
     </div>
   );

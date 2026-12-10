@@ -69,7 +69,7 @@ export function InsightCard({ insight }: { insight: Insight }) {
             <Link
               href={insight.href}
               aria-label={`Ver detalhes de ${insight.title}`}
-              className="inline-flex items-center gap-1 font-mono text-[0.6rem] font-bold uppercase tracking-wider text-ink underline decoration-2 underline-offset-2"
+              className="inline-flex min-h-11 items-center gap-1 py-2 font-mono text-[0.625rem] font-bold uppercase tracking-wider text-ink underline decoration-2 underline-offset-2"
             >
               Ver detalhes
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
